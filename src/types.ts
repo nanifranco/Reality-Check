@@ -69,6 +69,10 @@ export interface Post {
   stats: { likes: number; comments: number; shares: number }
   /** Marks posts created by the user during the demo. */
   userCreated?: boolean
+  /** Rendered as a video still with a play badge. */
+  video?: { duration: string }
+  /** Election / high-risk interstitial shown before the media. */
+  sensitive?: { title: string; text: string }
 }
 
 export interface FeedPreferences {

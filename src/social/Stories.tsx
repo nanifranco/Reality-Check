@@ -33,7 +33,7 @@ const STORIES: Story[] = [
       { kind: 'tip', Icon: ShieldCheck, title: 'Scams stopped before they spread', text: 'Impersonation, financial scams and non-consensual content are checked before posting — with appeals.', cta: 'create' },
     ],
   },
-  ...['p-crowd', 'p-rainbow', 'p-ailake', 'p-beach', 'p-cat', 'p-palace'].map((id) => {
+  ...['p-psa', 'p-crowd', 'p-memecat', 'p-memerally', 'p-rainbow', 'p-ailake'].map((id) => {
     const post = DEMO_POSTS.find((p) => p.id === id)!
     return { id, handle: post.author.handle, author: post.author, slides: [{ kind: 'post', post } as Slide] }
   }),

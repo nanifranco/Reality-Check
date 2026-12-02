@@ -20,7 +20,7 @@ export interface GuideStep {
 export const GUIDE_STEPS: GuideStep[] = [
   {
     title: 'Open the feed',
-    instruction: 'A normal social feed — with Reality Check built in. Every post shows a label under the username.',
+    instruction: 'Election week in the (fictional) city of Daebong: rally photos, a “leaked” candidate audio, memes. Every post shows a Reality Check label under the username.',
     talkingPoint: 'We are not a new platform — we are a layer existing platforms plug in.',
     view: 'home',
     modal: 'none',
@@ -29,7 +29,7 @@ export const GUIDE_STEPS: GuideStep[] = [
   },
   {
     title: 'Find an AI-modified post',
-    instruction: '“campuspulse” is labelled AI-modified because the editing tool signed its changes. Tap “Why?” to see how.',
+    instruction: 'The “daebong.forward” rally photo is labelled AI-modified — the editing tool signed its changes. Tap “Why?” to see how.',
     talkingPoint: 'The label comes from a signature AI companies are required to embed.',
     view: 'home',
     modal: 'none',
@@ -39,7 +39,7 @@ export const GUIDE_STEPS: GuideStep[] = [
   {
     title: 'Press and hold to reveal',
     instruction: 'Press and hold the photo — the original appears. Release to go back. (Or use “Show original”.)',
-    talkingPoint: 'People see exactly what changed — and decide for themselves.',
+    talkingPoint: 'The “thousands” at the rally were three people. Voters can see it for themselves.',
     view: 'home',
     modal: 'none',
     target: 'reveal-p-crowd',
@@ -47,7 +47,7 @@ export const GUIDE_STEPS: GuideStep[] = [
   },
   {
     title: 'Choose what you see',
-    instruction: 'In Content preferences, switch on “Hide fully AI-generated content”. The preview and the feed update instantly.',
+    instruction: 'In Content preferences, switch on “Hide fully AI-generated content”. The deepfake “leaked audio” and the AI art leave the feed instantly.',
     talkingPoint: 'A personal preference — not a judgement that one kind of content is better.',
     view: 'home',
     modal: 'settings',

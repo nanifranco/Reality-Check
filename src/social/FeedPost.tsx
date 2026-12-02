@@ -1,5 +1,5 @@
 import { useState } from 'react'
-import { Bookmark, Eye, EyeOff, Heart, MessageCircle, MoreHorizontal, Send } from 'lucide-react'
+import { Bookmark, Eye, EyeOff, Heart, MessageCircle, MoreHorizontal, Pause, Play, Send, TriangleAlert, Volume2 } from 'lucide-react'
 import { PressToReveal } from '../components/PressToReveal'
 import { ProvenanceLabel, VerifiedTick } from '../components/ProvenanceLabel'
 import { postClass } from '../services/feedService'
@@ -24,6 +24,8 @@ export function FeedPost({ post, onInspect, onReveal, highlight }: Props) {
   const [showOriginal, setShowOriginal] = useState(false)
   const [commentsOpen, setCommentsOpen] = useState(false)
   const [expanded, setExpanded] = useState(false)
+  const [coverOpen, setCoverOpen] = useState(false)
+  const [playing, setPlaying] = useState(false)
   const canReveal = cls === 'ai-modified' && Boolean(post.original) && !post.manifest.originalPrivate
 
   const doubleTapLike = () => {
@@ -80,12 +82,60 @@ export function FeedPost({ post, onInspect, onReveal, highlight }: Props) {
             onDoubleTap={doubleTapLike}
           />
         ) : (
-          <div className="no-callout select-none" style={{ touchAction: "manipulation" }} onDoubleClick={doubleTapLike}>
-            <img src={post.image} alt={post.imageAlt} className="block h-auto w-full" loading="lazy" draggable={false} />
+          <div className="no-callout relative select-none" style={{ touchAction: 'manipulation' }} onDoubleClick={doubleTapLike}>
+            <img
+              src={post.image}
+              alt={post.imageAlt}
+              className={`block h-auto w-full transition ${post.sensitive && !coverOpen ? 'scale-110 blur-2xl brightness-75' : ''}`}
+              loading="lazy"
+              draggable={false}
+            />
             {cls === 'ai-modified' && post.manifest.originalPrivate && (
               <span className="absolute bottom-3 left-3 rounded-full bg-ink/75 px-3 py-1.5 text-xs font-medium text-white">
                 Original verified privately
               </span>
+            )}
+            {post.video && (!post.sensitive || coverOpen) && (
+              <>
+                <button
+                  type="button"
+                  onClick={() => setPlaying((v) => !v)}
+                  className="absolute inset-0 m-auto grid size-16 place-items-center rounded-full bg-black/55 text-white backdrop-blur transition hover:bg-black/70"
+                  aria-label={playing ? 'Pause' : 'Play'}
+                >
+                  {playing ? <Pause className="size-7 fill-white" /> : <Play className="ml-1 size-7 fill-white" />}
+                </button>
+                <span className="absolute top-3 left-3 rounded-md bg-black/60 px-2 py-0.5 text-xs font-semibold text-white">{post.video.duration}</span>
+                {playing && (
+                  <div className="absolute inset-x-3 bottom-3 animate-slide-up rounded-xl bg-black/75 p-3 text-white backdrop-blur" aria-live="polite">
+                    <p className="flex items-center gap-2 text-xs font-semibold text-sky">
+                      <Volume2 className="size-4" /> Synthetic voice · AI-generated
+                    </p>
+                    <div className="mt-2 flex h-6 items-end gap-0.5" aria-hidden>
+                      {Array.from({ length: 36 }).map((_, i) => (
+                        <span key={i} className="w-1 animate-pulse rounded-full bg-white/80" style={{ height: `${20 + ((i * 37) % 80)}%`, animationDelay: `${(i % 6) * 120}ms` }} />
+                      ))}
+                    </div>
+                    <p className="mt-2 text-xs text-white/80">Playback is simulated in this demo.</p>
+                  </div>
+                )}
+              </>
+            )}
+            {post.sensitive && !coverOpen && (
+              <div className="absolute inset-0 flex flex-col items-center justify-center bg-black/40 px-8 text-center text-white">
+                <TriangleAlert className="size-9" aria-hidden />
+                <p className="mt-3 text-base font-bold">{post.sensitive.title}</p>
+                <p className="mt-1.5 text-sm text-white/85">{post.sensitive.text}</p>
+                <div className="mt-4 flex gap-2">
+                  <button type="button" onClick={() => onInspect(post)} className="rounded-full border border-white/60 px-4 py-2 text-sm font-semibold">
+                    Why?
+                  </button>
+                  <button type="button" onClick={() => setCoverOpen(true)} className="rounded-full bg-white px-4 py-2 text-sm font-semibold text-ink">
+                    {post.video ? 'Watch anyway' : 'See post'}
+                  </button>
+                </div>
+                <p className="mt-3 text-[11px] text-white/70">Labelled by Reality Check — not removed</p>
+              </div>
             )}
           </div>
         )}

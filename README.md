@@ -34,7 +34,9 @@ No API keys, paid services or network access are needed at runtime. All images s
 
 The whole site is the interactive demo: **Orbit**, a fictional photo-sharing app (feed, stories, explore,
 profile, create post) with Reality Check integrated. Orbit uses its own name and look; it does not use any
-real platform's branding.
+real platform's branding. The feed is set during election week in the fictional city of Daebong: an AI-inflated
+rally photo, a cloned-voice "leaked audio" of a candidate (behind an election warning), a fake flood photo, an
+election-commission notice and AI memes. All people, parties, outlets and places are fictional.
 
 | Where | What to try |
 | --- | --- |

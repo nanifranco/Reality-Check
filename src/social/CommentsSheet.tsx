@@ -6,22 +6,45 @@ import { Modal } from './Modal'
 
 const BY_POST: Record<string, [string, string][]> = {
   'p-crowd': [
-    ['jun.h', 'Wait… I was there and it was like 5 people 😂'],
-    ['sora.k', 'Held the photo and yeah, those people were added'],
-    ['dev.min', 'Glad the label is there tbh'],
+    ['jun.h', 'I was literally there. It was like 5 people 😂'],
+    ['sora.k', 'Held the photo… yeah those people were added. Wow.'],
+    ['han.supporter88', 'Who cares, the energy was real!!'],
+    ['dev.min', 'This is exactly why the label matters before an election'],
+  ],
+  'p-deepfake': [
+    ['voter.kim', 'This is going to change everything!!'],
+    ['minji.fact', 'It literally says AI-generated. The voice is cloned.'],
+    ['ryu.team.official', 'Candidate Ryu never said this. We have filed a report.'],
+    ['jae.s', 'Glad I saw the warning before sharing it to the family chat'],
+  ],
+  'p-memecat': [
+    ['sora.k', 'my grandma needs to see this'],
+    ['alex.r', 'the label to cat pipeline 😭'],
+  ],
+  'p-memerally': [
+    ['jun.h', 'HOLD THE PHOTO 💀💀'],
+    ['p.kim', 'memes doing more for media literacy than any campaign'],
   ],
   'p-palace': [
-    ['travel.ana', 'Is this real?? I walked past there this morning'],
+    ['travel.ana', 'Is this real?? I walked past City Hall this morning'],
     ['hyun.photo', 'Hold the image — the courtyard is completely dry in the original'],
-    ['mk_lee', 'Reported as misleading, but nice that the original is right there'],
+    ['mk_lee', 'Fake flood photos 3 days before the vote. Classic.'],
+  ],
+  'p-psa': [
+    ['teacher.lee', 'Sharing this with my students 👏'],
+    ['jae.s', 'Finally some useful info'],
+  ],
+  'p-aerial': [
+    ['march.daebong', 'That photo is from last year, not yesterday'],
+    ['geo.nerd', 'Metadata was stripped — that’s why it says unverified'],
   ],
   'p-rainbow': [
     ['clouds.and.co', 'Gorgeous edit honestly'],
-    ['nature_fan', 'Love that we can still see the real meadow too 🌲'],
+    ['nature_fan', 'Love that they were upfront about using AI 🌲'],
   ],
   'p-ailake': [
     ['artsy.yuna', 'The colours 😍'],
-    ['p.kim', 'Clearly labeled AI art, no problem with that'],
+    ['p.kim', 'Clearly labelled AI art, no problem with that'],
   ],
 }
 const DEFAULT: [string, string][] = [
