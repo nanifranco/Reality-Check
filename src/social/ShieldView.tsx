@@ -1,9 +1,12 @@
 import { useEffect, useRef, useState } from 'react'
-import { Ban, Camera, CircleCheck, Info, ScanFace, ShieldCheck, Trash2, UserRound } from 'lucide-react'
+import { Ban, Camera, ChevronRight, CircleCheck, Info, ScanFace, ShieldCheck, Trash2, UserRound } from 'lucide-react'
 import { SimulatedTag } from '../components/ProvenanceLabel'
 import { useDemo } from '../context/DemoContext'
 import { composeLikeness } from '../services/likenessService'
+import type { Post } from '../types'
 import { Avatar } from './Avatar'
+import { FeedPost } from './FeedPost'
+import { Modal } from './Modal'
 
 const PROMPTS = ['Look straight at the camera', 'Slowly turn your head left', 'Now turn right', 'Hold still…']
 const SCAN_MS = 5200
@@ -100,15 +103,17 @@ function Scanner({ onDone, onCancel }: { onDone: (face: string) => void; onCance
 const REQUESTS = [
   {
     id: 'req-leak',
-    from: { handle: 'the.real.daebong', initials: 'RD', tone: 'bg-red-700 text-white' },
+    from: { name: 'The Real Daebong', handle: 'the.real.daebong', initials: 'RD', tone: 'bg-red-700 text-white' },
     mode: 'ai' as const,
+    generationType: 'generated' as const,
     kind: 'AI-generated “leaked video”',
     caption: 'LEAKED: watch what they said about the election 😱 Share before it’s deleted!',
   },
   {
     id: 'req-meme',
-    from: { handle: 'daebong.memes', initials: 'DM', tone: 'bg-amber-400 text-ink' },
+    from: { name: 'Daebong Memes', handle: 'daebong.memes', initials: 'DM', tone: 'bg-amber-400 text-ink' },
     mode: 'satire' as const,
+    generationType: 'edited' as const,
     kind: 'AI-edited satire meme',
     caption: 'debate night be like 😂 #satire',
   },
@@ -120,6 +125,26 @@ export function ShieldView() {
   const [error, setError] = useState<string | null>(null)
   const [previews, setPreviews] = useState<Record<string, string>>({})
   const [showRequests, setShowRequests] = useState(false)
+  const [reviewing, setReviewing] = useState<string | null>(null)
+  const reviewReq = REQUESTS.find((r) => r.id === reviewing)
+
+  /** The request rendered exactly as it would look once published. */
+  const asPost = (r: (typeof REQUESTS)[number]): Post => ({
+    id: `pending-${r.id}`,
+    author: r.from,
+    timeAgo: 'pending',
+    caption: r.caption,
+    image: previews[r.id],
+    imageAlt: `${r.kind} showing your face`,
+    manifest: {
+      signatureStatus: 'valid',
+      signer: r.generationType === 'generated' ? 'EchoVoice AI (fictional)' : 'Pixelforge Labs (fictional)',
+      tool: r.generationType === 'generated' ? 'Aurora Video' : 'Pixelforge Studio 5',
+      generationType: r.generationType,
+      actions: [{ action: 'face_match', description: 'Matches your protected face' }],
+    },
+    stats: { likes: 0, comments: 0, shares: 0 },
+  })
 
   // Build the request previews from the scanned face, then "receive" them shortly after enrolment.
   useEffect(() => {
@@ -245,52 +270,98 @@ export function ShieldView() {
                 {REQUESTS.map((r) => {
                   const d = shieldDecisions[r.id]
                   return (
-                    <li key={r.id} className="animate-slide-up overflow-hidden rounded-2xl border border-line">
-                      <div className="flex items-center gap-3 px-4 py-3">
+                    <li key={r.id} className="animate-slide-up">
+                      <button
+                        type="button"
+                        id={`review-${r.id}`}
+                        onClick={() => setReviewing(r.id)}
+                        className="flex w-full items-center gap-3 rounded-2xl border border-line p-3 text-left transition hover:bg-mist"
+                      >
                         <Avatar author={r.from} size="sm" />
-                        <p className="flex-1 text-sm">
+                        <span className="min-w-0 flex-1 text-sm">
                           <strong>{r.from.handle}</strong> wants to publish a post of you
-                          <span className="block text-xs text-ink-soft">{r.kind} · detected before publication</span>
-                        </p>
-                      </div>
-                      <div className="relative bg-black">
-                        {previews[r.id] && (
-                          <img
-                            src={previews[r.id]}
-                            alt={`Preview: ${r.kind} showing your face`}
-                            className={`mx-auto block max-h-80 w-full object-contain transition ${d === 'declined' ? 'opacity-30 grayscale' : ''}`}
-                          />
-                        )}
-                        <span className="absolute top-3 left-3 rounded-full bg-ink/80 px-2.5 py-1 text-xs font-semibold text-white">Not published</span>
-                      </div>
-                      <p className="px-4 pt-3 text-sm">
-                        <span className="font-semibold">{r.from.handle}</span> {r.caption}
-                      </p>
-                      <div className="p-4">
-                        {d ? (
-                          <p className={`flex items-center gap-2 rounded-xl p-3 text-sm font-semibold ${d === 'accepted' ? 'bg-ok-50 text-ok' : 'bg-mist text-ink'}`}>
-                            {d === 'accepted' ? <CircleCheck className="size-4" /> : <Ban className="size-4" />}
-                            {d === 'accepted'
-                              ? 'Accepted — it can be published, always with its AI label.'
-                              : 'Declined — it is blocked and will not be published.'}
-                          </p>
-                        ) : (
-                          <div className="flex gap-2">
-                            <button type="button" onClick={() => decideShield(r.id, 'declined')} className="btn-secondary flex-1">
-                              Decline
-                            </button>
-                            <button type="button" onClick={() => decideShield(r.id, 'accepted')} className="btn-primary flex-1">
-                              Accept
-                            </button>
-                          </div>
-                        )}
-                      </div>
+                          <span className="block text-xs text-ink-soft">{r.kind} · not published yet</span>
+                          {d && (
+                            <span className={`mt-1 inline-flex items-center gap-1 text-xs font-semibold ${d === 'accepted' ? 'text-ok' : 'text-ink-soft'}`}>
+                              {d === 'accepted' ? <CircleCheck className="size-3.5" /> : <Ban className="size-3.5" />}
+                              {d === 'accepted' ? 'Accepted' : 'Declined'}
+                            </span>
+                          )}
+                        </span>
+                        {previews[r.id] && <img src={previews[r.id]} alt="" className="size-14 shrink-0 rounded-lg object-cover blur-[2px]" />}
+                        <span className="hidden text-xs font-semibold text-brand sm:inline">{d ? 'View' : 'Review post'}</span>
+                        <ChevronRight className="size-4 shrink-0 text-ink-soft" />
+                      </button>
                     </li>
                   )
                 })}
               </ul>
             )}
           </section>
+
+          <Modal
+            id="shield-review"
+            open={Boolean(reviewReq && previews[reviewReq.id])}
+            onClose={() => setReviewing(null)}
+            title="Review post before it’s published"
+            width="sm:max-w-lg"
+          >
+            {reviewReq && previews[reviewReq.id] && (
+              <>
+                <p className="flex items-start gap-2 bg-brand-50 px-4 py-3 text-xs text-brand-700">
+                  <ShieldCheck className="mt-0.5 size-4 shrink-0" />
+                  <span>
+                    <strong>{reviewReq.from.handle}</strong> tried to publish this and it matches your protected face. This is
+                    exactly how it would appear in the feed. Nobody can see it unless you accept.
+                  </span>
+                </p>
+                <div className="sm:p-3">
+                  <FeedPost post={asPost(reviewReq)} onInspect={() => undefined} />
+                </div>
+                <div className="sticky bottom-0 border-t border-line bg-white p-4">
+                  {shieldDecisions[reviewReq.id] ? (
+                    <p
+                      className={`flex items-center gap-2 rounded-xl p-3 text-sm font-semibold ${
+                        shieldDecisions[reviewReq.id] === 'accepted' ? 'bg-ok-50 text-ok' : 'bg-mist text-ink'
+                      }`}
+                    >
+                      {shieldDecisions[reviewReq.id] === 'accepted' ? <CircleCheck className="size-4" /> : <Ban className="size-4" />}
+                      {shieldDecisions[reviewReq.id] === 'accepted'
+                        ? 'Accepted — it can be published, always with its AI label.'
+                        : 'Declined — it is blocked and will not be published.'}
+                    </p>
+                  ) : (
+                    <div className="flex gap-2">
+                      <button
+                        type="button"
+                        id="shield-decline"
+                        onClick={() => {
+                          decideShield(reviewReq.id, 'declined')
+                          showToast('Declined — the post stays blocked')
+                          setReviewing(null)
+                        }}
+                        className="btn-secondary flex-1"
+                      >
+                        <Ban className="size-4" /> Decline
+                      </button>
+                      <button
+                        type="button"
+                        id="shield-accept"
+                        onClick={() => {
+                          decideShield(reviewReq.id, 'accepted')
+                          showToast('Accepted — it can now be published with an AI label')
+                          setReviewing(null)
+                        }}
+                        className="btn-primary flex-1"
+                      >
+                        <CircleCheck className="size-4" /> Accept
+                      </button>
+                    </div>
+                  )}
+                </div>
+              </>
+            )}
+          </Modal>
 
           <button
             type="button"

@@ -271,7 +271,7 @@ export function SocialApp() {
       </nav>
 
       {toast && (
-        <div className="fixed inset-x-0 bottom-20 z-[80] flex justify-center md:bottom-8" role="status">
+        <div className="fixed inset-x-0 top-16 z-[80] flex justify-center md:top-6" role="status">
           <p className="animate-slide-up rounded-full bg-ink px-4 py-2.5 text-sm font-medium text-white shadow-lift">{toast}</p>
         </div>
       )}

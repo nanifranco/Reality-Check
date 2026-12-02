@@ -94,7 +94,7 @@ export const GUIDE_STEPS: GuideStep[] = [
   },
   {
     title: 'Protect your face',
-    instruction: 'In Likeness Shield, press “Scan my face”. Moments later, two requests arrive: accounts that want to publish AI content of you. Accept or decline each one.',
+    instruction: 'In Likeness Shield, press “Scan my face”. Moments later, two requests arrive from accounts that want to publish AI content of you. Open one to see the post exactly as it would appear, then accept or decline.',
     talkingPoint: 'Nobody can publish an AI version of you without your consent. Real recordings are never blocked.',
     view: 'shield',
     modal: 'none',

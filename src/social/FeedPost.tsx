@@ -51,7 +51,7 @@ export function FeedPost({ post, onInspect, onReveal, highlight }: Props) {
             <span className="truncate font-semibold">{post.author.handle}</span>
             {post.author.verified && <VerifiedTick />}
             <span className="text-ink-soft">• {post.timeAgo}</span>
-            {!post.userCreated && <button type="button" className="ml-1 text-sm font-semibold text-brand hover:text-ink">Follow</button>}
+            {!post.userCreated && !post.id.startsWith('pending') && <button type="button" className="ml-1 text-sm font-semibold text-brand hover:text-ink">Follow</button>}
           </p>
           {/* Provenance lives where a location / partnership line would be. */}
           <button
