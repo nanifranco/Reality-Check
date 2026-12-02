@@ -5,30 +5,32 @@ import { GUIDE_STEPS } from '../data/guideSteps'
 
 /** Presenter bar for the ~2-minute guided demo. */
 export function GuidedDemo() {
-  const { guideOpen, setGuideOpen, guideStep, setGuideStep, setTab, events, markEvent, resetDemo } = useDemo()
+  const { guideOpen, setGuideOpen, guideStep, setGuideStep, setView, setModal, events, markEvent, resetDemo } = useDemo()
   const step = GUIDE_STEPS[guideStep]
   const done = events.has(step.doneWhen)
 
   // Move to the right tab and bring the target into view when the step changes.
   useEffect(() => {
     if (!guideOpen) return
-    setTab(step.tab)
+    setView(step.view)
+    setModal(step.modal)
     const t = window.setTimeout(() => {
       const el = document.getElementById(step.target)
-      el?.scrollIntoView({ behavior: 'smooth', block: step.target.startsWith('post-') || step.target.startsWith('reveal-') ? 'center' : 'start' })
+      if (step.modal === 'none') el?.scrollIntoView({ behavior: 'smooth', block: step.target === 'feed' ? 'start' : 'center' })
       if (step.doneWhen === 'feed-opened' || step.doneWhen === 'post-found') markEvent(step.doneWhen)
     }, 120)
     return () => window.clearTimeout(t)
-  }, [guideOpen, guideStep, step, setTab, markEvent])
+  }, [guideOpen, guideStep, step, setView, setModal, markEvent])
 
   if (!guideOpen) {
     return (
       <button
         type="button"
         onClick={() => setGuideOpen(true)}
-        className="btn-primary fixed right-4 bottom-4 z-40 rounded-full px-5 py-3 shadow-lift sm:right-6 sm:bottom-6"
+        className="btn-primary fixed right-3 bottom-[68px] z-[70] rounded-full p-3 shadow-lift sm:right-6 sm:bottom-6 sm:px-4 sm:py-2.5"
+        aria-label="Guided demo"
       >
-        <Presentation className="size-4" aria-hidden /> Guided demo
+        <Presentation className="size-4" aria-hidden /> <span className="hidden sm:inline">Guided demo</span>
       </button>
     )
   }
@@ -37,7 +39,7 @@ export function GuidedDemo() {
 
   return (
     <div
-      className="fixed inset-x-0 bottom-0 z-40 border-t border-line bg-white/95 shadow-lift backdrop-blur sm:inset-x-auto sm:right-6 sm:bottom-6 sm:w-[420px] sm:rounded-2xl sm:border"
+      className="fixed inset-x-0 bottom-0 z-[70] border-t border-line bg-white/95 shadow-lift backdrop-blur sm:inset-x-auto sm:right-6 sm:bottom-6 sm:w-[420px] sm:rounded-2xl sm:border"
       role="region"
       aria-label="Guided demo"
     >

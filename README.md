@@ -32,25 +32,26 @@ No API keys, paid services or network access are needed at runtime. All images s
 
 ## The site
 
-| Page | Route | Contents |
-| --- | --- | --- |
-| About | `#/` | Landing page: problem, proposal, features, principles, a working Press to Reveal |
-| Interactive demo | `#/demo` | Fictional platform "Orbit" with Reality Check integrated, plus the guided demo |
-| How it works | `#/how-it-works` | Ecosystem (AI developers, platforms, regulators, oversight), image lifecycle, architecture, limitations |
+The whole site is the interactive demo: **Orbit**, a fictional photo-sharing app (feed, stories, explore,
+profile, create post) with Reality Check integrated. Orbit uses its own name and look; it does not use any
+real platform's branding.
+
+| Where | What to try |
+| --- | --- |
+| Feed | Labels under each username (tap **Why?** for provenance details), press and hold AI-modified photos, double-tap to like, comments |
+| Stories | The `realitycheck` story explains each feature; other stories show labelled posts |
+| Content preferences (sliders icon, right column, feed banner) | Hide AI-generated / AI-modified content with a live preview; hidden posts leave a "Show" placeholder |
+| Create (+) | Upload your own image or use an example; AI disclosure, mandatory original + verification, privacy exemption, pre-publication safety check, appeal |
+| Explore / Profile | Filtered photo grid; your shared posts |
 
 ### Presenting (≈ 2 minutes)
 
-1. Open **Interactive demo** and press **Start guided demo** (or the floating *Guided demo* button).
-2. Follow the 7 steps. Each step switches to the right section, scrolls to and highlights what to click,
-   and turns green when completed:
+1. Press **Guided demo** (bottom-right) or **Start guided demo** in the right column.
+2. Follow the 7 steps. Each step opens the right screen, highlights what to use and turns green when done:
    1. Open the feed · 2. Find the AI-modified post · 3. Press and hold to reveal ·
-   4. Hide fully AI-generated content · 5. Try to publish without the original ·
-   6. Submit the original and verify · 7. Block a harmful post (and appeal).
-3. **Reset demo** (in the header strip or the presenter panel) clears preferences, published posts and
-   all panel states so the presentation can be repeated.
-
-Tip: the guided example in *Create* is pre-loaded while the guided demo is open, and can be reloaded at any
-time with **Load guided example**.
+   4. Hide fully AI-generated content · 5. Try to share the edited photo without its original ·
+   6. Add the original, verify and share · 7. Share the "Giveaway flyer" example — blocked, then appeal.
+3. **Reset demo** (sidebar or presenter panel) clears preferences, posts and all screens.
 
 ## Features — functional vs. simulated
 
@@ -59,11 +60,11 @@ with an orange **SIMULATED** tag; nothing is presented as real AI analysis.
 
 | Feature | Functional | Simulated |
 | --- | --- | --- |
-| **1. Digital AI signatures** (*Signature reader*, post *Details* drawer) | Classification logic that turns a manifest into one of four labels; step-by-step trace | The manifests themselves (fictional signers and tools). The prototype cannot read real signatures or detect AI. |
+| **1. Digital AI signatures** (label under each username → *Why?* sheet) | Classification logic that turns a manifest into one of four labels; step-by-step trace | The manifests themselves (fictional signers and tools). The prototype cannot read real signatures or detect AI. |
 | **2. Original content submission** (*Create*) | Image upload & preview, category declaration, publication rules (restricted / approved / review / mandatory label), privacy-exemption request, publishing into the feed | The "signature reader result" for the uploaded file (presenter-selected). Original↔edit "verification" uses a toy 16×16 image fingerprint — not forensic matching. |
 | **3. Press to Reveal** | Fully functional: pointer, mouse, touch and keyboard (hold Space/Enter), plus an accessible *Show original* toggle | — |
 | **4. Labels & feed control** | Labels on every post; preferences filter the feed instantly and persist in `localStorage` | Labels derive from simulated manifests |
-| **5. Harm prevention** (*Safety center*) | Policy rules, three outcomes (approved / blocked / pending review), appeal flow | Scenario signals are hand-written for fictional, text-only cases; free-text check uses keyword heuristics; appeal outcomes are scripted |
+| **5. Harm prevention** (runs when you press *Share*) | Policy rules (incl. non-consensual intimate imagery, impersonation, scams, identity theft), approved / blocked / pending review, appeal flow | Signals come from keyword heuristics on the caption; appeal outcomes are scripted. No harmful imagery is shown — the scam example is a fictional text flyer |
 | **Guided demo & reset** | Fully functional | — |
 
 Important design rules enforced in code:
@@ -80,20 +81,18 @@ src/
 ├── services/                 ← replaceable "backend" modules (pure TypeScript)
 │   ├── provenanceService.ts  signature → label classification, original↔edit linking (simulated)
 │   ├── publicationService.ts mandatory-original publication policy
-│   ├── moderationService.ts  pre-publication harm policy, scenarios, appeal data (simulated signals)
+│   ├── moderationService.ts  pre-publication harm policy + caption heuristics (simulated signals)
 │   ├── feedService.ts        preference-based feed filtering (functional)
 │   └── storage.ts            localStorage persistence for preferences
-├── context/DemoContext.tsx   demo state: preferences, published posts, guided-demo progress, reset
-├── data/
-│   ├── posts.ts              demo feed with simulated provenance manifests
-│   └── guideSteps.ts         the 7-step presentation script
-├── components/               PressToReveal, PostCard, ProvenanceDrawer, FeedPreferencesPanel,
-│                             PublishFlow, SignatureLab, SafetyCenter, GuidedDemo, …
-├── pages/                    HomePage, DemoPage, HowItWorksPage
-└── assets/demo/              local before/after images (see CREDITS.md)
+├── context/DemoContext.tsx   demo state: preferences, posts, screens, guided-demo progress, reset
+├── data/                     demo posts (simulated manifests) and the 7-step presentation script
+├── social/                   the Orbit app: SocialApp, FeedPost, Stories, CreatePostModal,
+│                             ContentPreferences, ProvenanceSheet, Grid (explore/profile), Modal
+├── components/               PressToReveal, labels, logo, presenter panel
+└── assets/demo/              local images (see CREDITS.md)
 ```
 
-- **Stack:** React 19, TypeScript, Vite, Tailwind CSS v4, Lucide icons, React Router (hash routing), Inter (self-hosted via Fontsource).
+- **Stack:** React 19, TypeScript, Vite, Tailwind CSS v4, Lucide icons, Inter (self-hosted via Fontsource).
 - **Integration seams:** `ProvenanceProvider` in `provenanceService.ts` is the interface a real signature
   validator (e.g. a C2PA-style content-credentials verifier) and a robust perceptual-matching service would
   implement. `moderate()` takes a `ModerationSignals` object, which in production would be filled by real
@@ -103,7 +102,7 @@ src/
 
 ## Deployment (GitHub Pages)
 
-The site is a static build with a relative base path (`base: './'`) and hash routing, so it works at
+The site is a single static page with a relative base path (`base: './'`), so it works at
 `https://<user>.github.io/<repo>/` without extra configuration.
 
 A workflow at `.github/workflows/deploy.yml` tests, builds and deploys on every push to `main`.

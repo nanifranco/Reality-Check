@@ -16,6 +16,7 @@ import snowPark from '../assets/demo/human_snow_park.jpg'
 import cat from '../assets/demo/human_cat.jpg'
 import aerial from '../assets/demo/human_aerial.jpg'
 import hotel from '../assets/demo/human_hotel.jpg'
+import scamFlyer from '../assets/demo/scam_flyer.jpg'
 import type { Post } from '../types'
 
 export const IMAGES = {
@@ -33,6 +34,7 @@ export const IMAGES = {
   cat,
   aerial,
   hotel,
+  scamFlyer,
 }
 
 /** Id of the post the guided demo points at. */

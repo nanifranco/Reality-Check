@@ -13,8 +13,12 @@ interface Props {
   /** DOM id for the interactive surface (used by the guided demo). */
   id?: string
   className?: string
-  /** Hide the accessible toggle row (e.g. for compact hero usage). */
+  /** Hide the built-in toggle row (the parent must then offer its own toggle). */
   compact?: boolean
+  /** Externally controlled "show original" (accessible toggle owned by the parent). */
+  forceOriginal?: boolean
+  /** Optional double-tap handler (e.g. like). */
+  onDoubleTap?: () => void
 }
 
 /**
@@ -33,11 +37,14 @@ export function PressToReveal({
   id,
   className = '',
   compact = false,
+  forceOriginal = false,
+  onDoubleTap,
 }: Props) {
   const [holding, setHolding] = useState(false)
   const [toggled, setToggled] = useState(false)
   const revealedOnce = useRef(false)
-  const showOriginal = holding || toggled
+  const showOriginal = holding || toggled || forceOriginal
+  const lastTap = useRef(0)
 
   useEffect(() => {
     if (showOriginal && !revealedOnce.current) {
@@ -94,7 +101,12 @@ export function PressToReveal({
           if (e.pointerType === 'mouse' && e.button !== 0) return
           start()
         }}
-        onPointerUp={end}
+        onPointerUp={() => {
+          end()
+          const now = Date.now()
+          if (onDoubleTap && now - lastTap.current < 300) onDoubleTap()
+          lastTap.current = now
+        }}
         onPointerCancel={end}
         onPointerLeave={(e) => {
           if (e.pointerType === 'mouse') end()

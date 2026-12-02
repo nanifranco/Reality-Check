@@ -3,7 +3,8 @@ import { DEFAULT_PREFERENCES } from '../services/feedService'
 import { clearPreferences, loadPreferences, savePreferences } from '../services/storage'
 import type { FeedPreferences, Post } from '../types'
 
-export type DemoTab = 'feed' | 'create' | 'signatures' | 'safety'
+export type View = 'home' | 'explore' | 'profile'
+export type Modal = 'none' | 'create' | 'settings'
 
 /** Milestones the guided demo listens for. */
 export type DemoEvent =
@@ -20,14 +21,18 @@ interface DemoState {
   setPrefs: (p: FeedPreferences) => void
   userPosts: Post[]
   addUserPost: (p: Post) => void
-  tab: DemoTab
-  setTab: (t: DemoTab) => void
+  view: View
+  setView: (v: View) => void
+  modal: Modal
+  setModal: (m: Modal) => void
   events: Set<DemoEvent>
   markEvent: (e: DemoEvent) => void
   guideOpen: boolean
   setGuideOpen: (o: boolean) => void
   guideStep: number
   setGuideStep: (n: number) => void
+  toast: string | null
+  showToast: (msg: string) => void
   /** Increments on reset; used as a React key to remount stateful widgets. */
   resetKey: number
   resetDemo: () => void
@@ -38,34 +43,48 @@ const Ctx = createContext<DemoState | null>(null)
 export function DemoProvider({ children }: { children: ReactNode }) {
   const [prefs, setPrefsState] = useState<FeedPreferences>(() => loadPreferences())
   const [userPosts, setUserPosts] = useState<Post[]>([])
-  const [tab, setTab] = useState<DemoTab>('feed')
+  const [view, setView] = useState<View>('home')
+  const [modal, setModal] = useState<Modal>('none')
   const [events, setEvents] = useState<Set<DemoEvent>>(new Set())
   const [guideOpen, setGuideOpen] = useState(false)
   const [guideStep, setGuideStep] = useState(0)
+  const [toast, setToast] = useState<string | null>(null)
   const [resetKey, setResetKey] = useState(0)
 
   useEffect(() => {
     savePreferences(prefs)
   }, [prefs])
 
-  const setPrefs = useCallback((p: FeedPreferences) => {
-    setPrefsState(p)
-    if (p.hideAiGenerated) setEvents((s) => (s.has('hid-ai-generated') ? s : new Set(s).add('hid-ai-generated')))
-  }, [])
+  useEffect(() => {
+    if (!toast) return
+    const t = window.setTimeout(() => setToast(null), 2600)
+    return () => window.clearTimeout(t)
+  }, [toast])
 
   const markEvent = useCallback((e: DemoEvent) => {
     setEvents((s) => (s.has(e) ? s : new Set(s).add(e)))
   }, [])
 
+  const setPrefs = useCallback(
+    (p: FeedPreferences) => {
+      setPrefsState(p)
+      if (p.hideAiGenerated) markEvent('hid-ai-generated')
+    },
+    [markEvent],
+  )
+
   const addUserPost = useCallback((p: Post) => setUserPosts((ps) => [p, ...ps]), [])
+  const showToast = useCallback((msg: string) => setToast(msg), [])
 
   const resetDemo = useCallback(() => {
     clearPreferences()
     setPrefsState({ ...DEFAULT_PREFERENCES })
     setUserPosts([])
     setEvents(new Set())
-    setTab('feed')
+    setView('home')
+    setModal('none')
     setGuideStep(0)
+    setToast(null)
     setResetKey((k) => k + 1)
     window.scrollTo({ top: 0, behavior: 'smooth' })
   }, [])
@@ -76,18 +95,22 @@ export function DemoProvider({ children }: { children: ReactNode }) {
       setPrefs,
       userPosts,
       addUserPost,
-      tab,
-      setTab,
+      view,
+      setView,
+      modal,
+      setModal,
       events,
       markEvent,
       guideOpen,
       setGuideOpen,
       guideStep,
       setGuideStep,
+      toast,
+      showToast,
       resetKey,
       resetDemo,
     }),
-    [prefs, setPrefs, userPosts, addUserPost, tab, events, markEvent, guideOpen, guideStep, resetKey, resetDemo],
+    [prefs, setPrefs, userPosts, addUserPost, view, modal, events, markEvent, guideOpen, guideStep, toast, showToast, resetKey, resetDemo],
   )
 
   return <Ctx.Provider value={value}>{children}</Ctx.Provider>

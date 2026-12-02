@@ -1,4 +1,4 @@
-import type { DemoEvent, DemoTab } from '../context/DemoContext'
+import type { DemoEvent, Modal, View } from '../context/DemoContext'
 
 export interface GuideStep {
   title: string
@@ -6,7 +6,11 @@ export interface GuideStep {
   instruction: string
   /** One-line talking point for the audience. */
   talkingPoint: string
-  tab: DemoTab
+  view: View
+  /** Modal to open for this step ('none' closes any open modal). */
+  modal: Modal
+  /** Example to pre-load in the Create flow. */
+  preset?: string
   /** DOM id that gets highlighted and scrolled into view. */
   target: string
   /** Event that marks this step as done. */
@@ -16,58 +20,67 @@ export interface GuideStep {
 export const GUIDE_STEPS: GuideStep[] = [
   {
     title: 'Open the feed',
-    instruction: 'This is an ordinary social feed with Reality Check integrated. Every post carries a provenance label.',
+    instruction: 'A normal social feed — with Reality Check built in. Every post shows a label under the username.',
     talkingPoint: 'We are not a new platform — we are a layer existing platforms plug in.',
-    tab: 'feed',
-    target: 'demo-feed',
+    view: 'home',
+    modal: 'none',
+    target: 'feed',
     doneWhen: 'feed-opened',
   },
   {
     title: 'Find an AI-modified post',
-    instruction: 'Look at the “Campus Pulse” post. It is labelled AI-modified because the editing tool signed its changes.',
-    talkingPoint: 'The label comes from a signature the AI company is required to embed.',
-    tab: 'feed',
+    instruction: '“campuspulse” is labelled AI-modified because the editing tool signed its changes. Tap “Why?” to see how.',
+    talkingPoint: 'The label comes from a signature AI companies are required to embed.',
+    view: 'home',
+    modal: 'none',
     target: 'post-p-crowd',
     doneWhen: 'post-found',
   },
   {
     title: 'Press and hold to reveal',
-    instruction: 'Press and hold the photo. The original appears instantly; release to return to the edited version.',
-    talkingPoint: 'People can see exactly what changed — and decide for themselves.',
-    tab: 'feed',
+    instruction: 'Press and hold the photo — the original appears. Release to go back. (Or use “Show original”.)',
+    talkingPoint: 'People see exactly what changed — and decide for themselves.',
+    view: 'home',
+    modal: 'none',
     target: 'reveal-p-crowd',
     doneWhen: 'revealed',
   },
   {
-    title: 'Personalise the feed',
-    instruction: 'In “Your feed, your choice”, switch on “Hide fully AI-generated content”. The feed updates immediately.',
-    talkingPoint: 'A personal preference, not a judgement that one kind of content is better.',
-    tab: 'feed',
-    target: 'feed-preferences',
+    title: 'Choose what you see',
+    instruction: 'In Content preferences, switch on “Hide fully AI-generated content”. The preview and the feed update instantly.',
+    talkingPoint: 'A personal preference — not a judgement that one kind of content is better.',
+    view: 'home',
+    modal: 'settings',
+    target: 'settings-sheet',
     doneWhen: 'hid-ai-generated',
   },
   {
-    title: 'Publish without the original',
-    instruction: 'In Create, the sample edited photo is loaded as “AI-modified”. Press “Publish” — publication is restricted.',
-    talkingPoint: 'Substantially modified content needs its original before it can spread.',
-    tab: 'create',
-    target: 'publish-flow',
+    title: 'Post without the original',
+    instruction: 'The edited beach photo is loaded. Press Next, then Share — sharing is restricted because the original is missing.',
+    talkingPoint: 'Substantially modified photos need their original before they can spread.',
+    view: 'home',
+    modal: 'create',
+    preset: 'edited',
+    target: 'create-modal',
     doneWhen: 'publish-restricted',
   },
   {
-    title: 'Submit the original',
-    instruction: 'Choose “Use sample original”, run the verification and publish. The post appears in the feed with reveal enabled.',
+    title: 'Add the original',
+    instruction: 'Press “Add original” → “Use sample original” → “Verify original”, then Next and Share. It appears in the feed.',
     talkingPoint: 'The original is linked once, then travels with the post.',
-    tab: 'create',
-    target: 'publish-flow',
+    view: 'home',
+    modal: 'create',
+    target: 'create-modal',
     doneWhen: 'publish-approved',
   },
   {
-    title: 'Stop a harmful post',
-    instruction: 'In Safety, run the check on “Celebrity crypto giveaway”. It is blocked before anyone sees it — and can be appealed.',
-    talkingPoint: 'Prevention instead of relying on victims to report — with a fair appeal path.',
-    tab: 'safety',
-    target: 'scenario-crypto-scam',
+    title: 'Stop a scam before it spreads',
+    instruction: 'Pick the “Giveaway flyer” example, Next, Share. It is blocked before anyone sees it — and can be appealed.',
+    talkingPoint: 'Prevention instead of relying on victims to report — with a fair appeal.',
+    view: 'home',
+    modal: 'create',
+    preset: 'reset',
+    target: 'create-modal',
     doneWhen: 'harm-blocked',
   },
 ]
