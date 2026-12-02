@@ -45,9 +45,9 @@ function load(src: string): Promise<HTMLImageElement> {
 
 /**
  * Builds a test image of the enrolled person: their face on a podium scene.
- * mode "ai" = fake news still ("leaked audio"), mode "real" = phone recording.
+ * mode "ai" = fake news still ("leaked video"), mode "satire" = meme.
  */
-export async function composeLikeness(face: string, mode: 'ai' | 'real'): Promise<string> {
+export async function composeLikeness(face: string, mode: 'ai' | 'satire'): Promise<string> {
   const [bg, f] = await Promise.all([load(template), load(face)])
   const c = document.createElement('canvas')
   c.width = 1080
@@ -79,31 +79,20 @@ export async function composeLikeness(face: string, mode: 'ai' | 'real'): Promis
     ctx.font = '700 34px Inter, Arial, sans-serif'
     ctx.fillText('“I will cancel the election if I lose”', 40, 1005)
   } else {
-    // Phone recording look: REC badge, timecode, grain, slight vignette.
-    const g = ctx.createRadialGradient(540, 540, 300, 540, 540, 760)
-    g.addColorStop(0, 'rgba(0,0,0,0)')
-    g.addColorStop(1, 'rgba(0,0,0,0.55)')
-    ctx.fillStyle = g
-    ctx.fillRect(0, 0, 1080, 1080)
-    ctx.fillStyle = '#e02424'
-    ctx.beginPath()
-    ctx.arc(60, 64, 14, 0, Math.PI * 2)
-    ctx.fill()
+    // Meme-style satire: big outlined text top and bottom.
+    ctx.textAlign = 'center'
+    ctx.lineJoin = 'round'
+    ctx.font = '900 76px Impact, "Arial Black", Inter, sans-serif'
+    ctx.lineWidth = 10
+    ctx.strokeStyle = '#000'
     ctx.fillStyle = '#fff'
-    ctx.fillText('REC  00:00:12', 88, 77)
-    ctx.strokeStyle = 'rgba(255,255,255,0.7)'
-    ctx.lineWidth = 4
-    for (const [x, y, dx, dy] of [
-      [30, 30, 1, 1],
-      [1050, 30, -1, 1],
-      [30, 1050, 1, -1],
-      [1050, 1050, -1, -1],
-    ]) {
-      ctx.beginPath()
-      ctx.moveTo(x, y + 60 * dy)
-      ctx.lineTo(x, y)
-      ctx.lineTo(x + 60 * dx, y)
-      ctx.stroke()
+    for (const [text, y] of [
+      ['WHEN THE DEBATE', 110],
+      ['ENDS 5 MINUTES EARLY', 195],
+      ['FINALLY, SOME PEACE', 1010],
+    ] as const) {
+      ctx.strokeText(text, 540, y)
+      ctx.fillText(text, 540, y)
     }
   }
   return c.toDataURL('image/jpeg', 0.86)

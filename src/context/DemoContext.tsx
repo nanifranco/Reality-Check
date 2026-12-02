@@ -17,7 +17,7 @@ export type DemoEvent =
   | 'harm-blocked'
   | 'share-paused'
   | 'shield-enrolled'
-  | 'shield-blocked'
+  | 'shield-decided'
 
 export interface ShieldState {
   enrolled: boolean
@@ -28,21 +28,14 @@ export interface ShieldState {
   autoBlock: boolean
 }
 
-export interface ShieldLogEntry {
-  id: string
-  kind: 'blocked' | 'approved' | 'declined'
-  text: string
-  image?: string
-}
-
 const NO_SHIELD: ShieldState = { enrolled: false, name: 'you', face: null, autoBlock: true }
 
 interface DemoState {
   shield: ShieldState
   setShield: (s: ShieldState) => void
-  shieldLog: ShieldLogEntry[]
-  addShieldLog: (e: Omit<ShieldLogEntry, 'id'>) => void
-  updateShieldLog: (id: string, kind: ShieldLogEntry['kind']) => void
+  /** Decisions on approval requests: request id → accepted / declined. */
+  shieldDecisions: Record<string, 'accepted' | 'declined'>
+  decideShield: (id: string, d: 'accepted' | 'declined') => void
   prefs: FeedPreferences
   setPrefs: (p: FeedPreferences) => void
   userPosts: Post[]
@@ -77,7 +70,7 @@ export function DemoProvider({ children }: { children: ReactNode }) {
   const [toast, setToast] = useState<string | null>(null)
   const [resetKey, setResetKey] = useState(0)
   const [shield, setShieldState] = useState<ShieldState>(NO_SHIELD)
-  const [shieldLog, setShieldLog] = useState<ShieldLogEntry[]>([])
+  const [shieldDecisions, setShieldDecisions] = useState<Record<string, 'accepted' | 'declined'>>({})
 
   useEffect(() => {
     savePreferences(prefs)
@@ -108,13 +101,12 @@ export function DemoProvider({ children }: { children: ReactNode }) {
     },
     [markEvent],
   )
-  const addShieldLog = useCallback(
-    (e: Omit<ShieldLogEntry, 'id'>) => setShieldLog((l) => [{ ...e, id: `log-${Date.now()}-${l.length}` }, ...l]),
-    [],
-  )
-  const updateShieldLog = useCallback(
-    (id: string, kind: ShieldLogEntry['kind']) => setShieldLog((l) => l.map((x) => (x.id === id ? { ...x, kind } : x))),
-    [],
+  const decideShield = useCallback(
+    (id: string, d: 'accepted' | 'declined') => {
+      setShieldDecisions((x) => ({ ...x, [id]: d }))
+      markEvent('shield-decided')
+    },
+    [markEvent],
   )
 
   const addUserPost = useCallback((p: Post) => setUserPosts((ps) => [p, ...ps]), [])
@@ -130,7 +122,7 @@ export function DemoProvider({ children }: { children: ReactNode }) {
     setGuideStep(0)
     setToast(null)
     setShieldState(NO_SHIELD)
-    setShieldLog([])
+    setShieldDecisions({})
     setResetKey((k) => k + 1)
     window.scrollTo({ top: 0, behavior: 'smooth' })
   }, [])
@@ -139,9 +131,8 @@ export function DemoProvider({ children }: { children: ReactNode }) {
     () => ({
       shield,
       setShield,
-      shieldLog,
-      addShieldLog,
-      updateShieldLog,
+      shieldDecisions,
+      decideShield,
       prefs,
       setPrefs,
       userPosts,
@@ -161,7 +152,7 @@ export function DemoProvider({ children }: { children: ReactNode }) {
       resetKey,
       resetDemo,
     }),
-    [shield, setShield, shieldLog, addShieldLog, updateShieldLog, prefs, setPrefs, userPosts, addUserPost, view, modal, events, markEvent, guideOpen, guideStep, toast, showToast, resetKey, resetDemo],
+    [shield, setShield, shieldDecisions, decideShield, prefs, setPrefs, userPosts, addUserPost, view, modal, events, markEvent, guideOpen, guideStep, toast, showToast, resetKey, resetDemo],
   )
 
   return <Ctx.Provider value={value}>{children}</Ctx.Provider>

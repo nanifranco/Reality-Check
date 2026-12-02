@@ -94,11 +94,11 @@ export const GUIDE_STEPS: GuideStep[] = [
   },
   {
     title: 'Protect your face',
-    instruction: 'In Likeness Shield, scan your face (or use Candidate Ryu’s demo face). Then “Test it”: share the “AI deepfake” example — blocked automatically. The “Real phone video” is allowed.',
-    talkingPoint: 'Only AI fakes are blocked. Real recordings of what someone did are never removed.',
+    instruction: 'In Likeness Shield, press “Scan my face”. Moments later, two requests arrive: accounts that want to publish AI content of you. Accept or decline each one.',
+    talkingPoint: 'Nobody can publish an AI version of you without your consent. Real recordings are never blocked.',
     view: 'shield',
     modal: 'none',
     target: 'shield-enroll',
-    doneWhen: 'shield-blocked',
+    doneWhen: 'shield-decided',
   },
 ]

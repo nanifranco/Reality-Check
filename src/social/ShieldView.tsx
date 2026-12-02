@@ -1,9 +1,9 @@
 import { useEffect, useRef, useState } from 'react'
-import { Ban, Camera, CircleCheck, Info, ScanFace, ShieldCheck, Trash2, UserRound, Video } from 'lucide-react'
+import { Ban, Camera, CircleCheck, Info, ScanFace, ShieldCheck, Trash2, UserRound } from 'lucide-react'
 import { SimulatedTag } from '../components/ProvenanceLabel'
 import { useDemo } from '../context/DemoContext'
-import { DEMO_FACE, DEMO_FACE_NAME } from '../services/likenessService'
-import { Switch } from './ContentPreferences'
+import { composeLikeness } from '../services/likenessService'
+import { Avatar } from './Avatar'
 
 const PROMPTS = ['Look straight at the camera', 'Slowly turn your head left', 'Now turn right', 'Hold still…']
 const SCAN_MS = 5200
@@ -46,7 +46,7 @@ function Scanner({ onDone, onCancel }: { onDone: (face: string) => void; onCance
         }
         raf = requestAnimationFrame(tick)
       } catch {
-        onCancel('Camera not available or permission denied. You can use the demo face instead.')
+        onCancel('Camera not available or permission denied. Allow camera access in your browser and try again.')
       }
     })()
     return () => {
@@ -97,11 +97,52 @@ function Scanner({ onDone, onCancel }: { onDone: (face: string) => void; onCance
   )
 }
 
+const REQUESTS = [
+  {
+    id: 'req-leak',
+    from: { handle: 'the.real.daebong', initials: 'RD', tone: 'bg-red-700 text-white' },
+    mode: 'ai' as const,
+    kind: 'AI-generated “leaked video”',
+    caption: 'LEAKED: watch what they said about the election 😱 Share before it’s deleted!',
+  },
+  {
+    id: 'req-meme',
+    from: { handle: 'daebong.memes', initials: 'DM', tone: 'bg-amber-400 text-ink' },
+    mode: 'satire' as const,
+    kind: 'AI-edited satire meme',
+    caption: 'debate night be like 😂 #satire',
+  },
+]
+
 export function ShieldView() {
-  const { shield, setShield, shieldLog, updateShieldLog, setModal, showToast } = useDemo()
+  const { shield, setShield, shieldDecisions, decideShield, showToast } = useDemo()
   const [scanning, setScanning] = useState(false)
   const [error, setError] = useState<string | null>(null)
-  const [approvalDone, setApprovalDone] = useState<'approved' | 'declined' | null>(null)
+  const [previews, setPreviews] = useState<Record<string, string>>({})
+  const [showRequests, setShowRequests] = useState(false)
+
+  // Build the request previews from the scanned face, then "receive" them shortly after enrolment.
+  useEffect(() => {
+    if (!shield.enrolled || !shield.face) {
+      setPreviews({})
+      setShowRequests(false)
+      return
+    }
+    let alive = true
+    Promise.all(REQUESTS.map((r) => composeLikeness(shield.face!, r.mode))).then((imgs) => {
+      if (!alive) return
+      setPreviews(Object.fromEntries(REQUESTS.map((r, i) => [r.id, imgs[i]])))
+    })
+    const t = window.setTimeout(() => {
+      if (!alive) return
+      setShowRequests(true)
+      showToast('New: 2 people want to post AI content of you')
+    }, 1200)
+    return () => {
+      alive = false
+      window.clearTimeout(t)
+    }
+  }, [shield.enrolled, shield.face, showToast])
 
   return (
     <div className="mx-auto max-w-2xl px-4 py-6 sm:py-10">
@@ -165,17 +206,6 @@ export function ShieldView() {
                 >
                   <Camera className="size-4" /> Scan my face
                 </button>
-                <button
-                  type="button"
-                  id="use-demo-face"
-                  onClick={() => {
-                    setShield({ ...shield, enrolled: true, face: DEMO_FACE, name: DEMO_FACE_NAME })
-                    showToast('Candidate Ryu’s face is now protected')
-                  }}
-                  className="btn-secondary"
-                >
-                  Use demo face: {DEMO_FACE_NAME}
-                </button>
               </div>
             </>
           )}
@@ -186,86 +216,78 @@ export function ShieldView() {
         <>
           <section className="mt-6 flex flex-col items-center gap-5 rounded-2xl border border-line p-6 sm:flex-row">
             <div className="relative">
-              <img src={shield.face} alt="Protected face" className="size-24 rounded-full object-cover ring-4 ring-ok/30" />
+              <img src={shield.face} alt="Your protected face" className="size-24 rounded-full object-cover ring-4 ring-ok/30" />
               <span className="absolute -right-1 -bottom-1 grid size-8 place-items-center rounded-full bg-ok text-white ring-4 ring-white">
                 <ShieldCheck className="size-4" />
               </span>
             </div>
             <div className="flex-1 text-center sm:text-left">
-              <p className="text-lg font-semibold">Protected: {shield.name}</p>
-              <p className="text-sm text-ink-soft">Face signature active · matching across participating platforms</p>
-              <label className="mt-3 flex cursor-pointer items-center justify-between gap-3 text-left text-sm">
-                <span>Automatically block AI content of this face that hasn’t been approved</span>
-                <Switch id="shield-auto" label="Automatic blocking" checked={shield.autoBlock} onChange={(v) => setShield({ ...shield, autoBlock: v })} />
-              </label>
+              <p className="text-lg font-semibold">Your face is protected</p>
+              <p className="text-sm text-ink-soft">
+                Any AI-generated or AI-edited post showing you now needs your approval before it can be published.
+              </p>
             </div>
           </section>
 
-          <button
-            type="button"
-            id="shield-test"
-            onClick={() => setModal('create')}
-            className="mt-4 flex w-full items-center gap-4 rounded-2xl bg-ink p-4 text-left text-white hover:bg-ink/90"
-          >
-            <Video className="size-8 shrink-0 text-sky" />
-            <span className="flex-1">
-              <span className="block font-semibold">Test it: try to post a deepfake of {shield.name}</span>
-              <span className="block text-sm text-white/70">Open Create → choose “AI deepfake” or “Real phone video” and share.</span>
-            </span>
-          </button>
-
-          {/* Approval request */}
-          <section className="mt-6">
-            <h2 className="text-sm font-semibold">Approval requests</h2>
-            <div className="mt-3 flex items-center gap-3 rounded-2xl border border-line p-4">
-              <img src={shield.face} alt="" className="size-12 rounded-lg object-cover grayscale-[30%]" />
-              <div className="flex-1 text-sm">
-                <p>
-                  <strong>daebong.memes</strong> wants to post an AI-edited <em>satire</em> image of {shield.name === 'you' ? 'you' : shield.name}.
-                </p>
-                {approvalDone && (
-                  <p className={`mt-1 text-xs font-semibold ${approvalDone === 'approved' ? 'text-ok' : 'text-ink-soft'}`}>
-                    {approvalDone === 'approved' ? 'Approved — it can be posted with an “AI-modified” label.' : 'Declined — it stays blocked.'}
-                  </p>
-                )}
-              </div>
-              {!approvalDone && (
-                <div className="flex gap-2">
-                  <button type="button" onClick={() => setApprovalDone('declined')} className="btn-secondary px-3 py-1.5 text-xs">
-                    Decline
-                  </button>
-                  <button type="button" onClick={() => setApprovalDone('approved')} className="btn-primary px-3 py-1.5 text-xs">
-                    Approve
-                  </button>
-                </div>
+          <section id="shield-requests" className="mt-6">
+            <h2 className="flex items-center gap-2 text-sm font-semibold">
+              Approval requests
+              {showRequests && REQUESTS.some((r) => !shieldDecisions[r.id]) && (
+                <span className="rounded-full bg-danger px-2 py-0.5 text-[11px] font-bold text-white">
+                  {REQUESTS.filter((r) => !shieldDecisions[r.id]).length}
+                </span>
               )}
-            </div>
-          </section>
-
-          {/* Activity */}
-          <section className="mt-6">
-            <h2 className="text-sm font-semibold">Activity</h2>
-            {shieldLog.length === 0 ? (
-              <p className="mt-3 rounded-2xl bg-mist p-4 text-sm text-ink-soft">No attempts yet. Try posting a deepfake to see it blocked.</p>
+            </h2>
+            {!showRequests ? (
+              <p className="mt-3 rounded-2xl bg-mist p-4 text-sm text-ink-soft">No requests yet.</p>
             ) : (
-              <ul className="mt-3 space-y-2">
-                {shieldLog.map((e) => (
-                  <li key={e.id} className="flex animate-slide-up items-center gap-3 rounded-2xl border border-line p-3">
-                    {e.image && <img src={e.image} alt="" className="size-12 rounded-lg object-cover" />}
-                    <div className="flex-1 text-sm">
-                      <p className="flex items-center gap-1.5 font-semibold">
-                        {e.kind === 'blocked' ? <Ban className="size-4 text-danger" /> : <CircleCheck className="size-4 text-ok" />}
-                        {e.kind === 'blocked' ? 'Blocked automatically' : e.kind === 'approved' ? 'Approved by you' : 'Kept blocked'}
+              <ul className="mt-3 space-y-4">
+                {REQUESTS.map((r) => {
+                  const d = shieldDecisions[r.id]
+                  return (
+                    <li key={r.id} className="animate-slide-up overflow-hidden rounded-2xl border border-line">
+                      <div className="flex items-center gap-3 px-4 py-3">
+                        <Avatar author={r.from} size="sm" />
+                        <p className="flex-1 text-sm">
+                          <strong>{r.from.handle}</strong> wants to publish a post of you
+                          <span className="block text-xs text-ink-soft">{r.kind} · detected before publication</span>
+                        </p>
+                      </div>
+                      <div className="relative bg-black">
+                        {previews[r.id] && (
+                          <img
+                            src={previews[r.id]}
+                            alt={`Preview: ${r.kind} showing your face`}
+                            className={`mx-auto block max-h-80 w-full object-contain transition ${d === 'declined' ? 'opacity-30 grayscale' : ''}`}
+                          />
+                        )}
+                        <span className="absolute top-3 left-3 rounded-full bg-ink/80 px-2.5 py-1 text-xs font-semibold text-white">Not published</span>
+                      </div>
+                      <p className="px-4 pt-3 text-sm">
+                        <span className="font-semibold">{r.from.handle}</span> {r.caption}
                       </p>
-                      <p className="text-ink-soft">{e.text}</p>
-                    </div>
-                    {e.kind === 'blocked' && (
-                      <button type="button" onClick={() => updateShieldLog(e.id, 'approved')} className="btn-ghost px-2 py-1 text-xs text-brand">
-                        Approve
-                      </button>
-                    )}
-                  </li>
-                ))}
+                      <div className="p-4">
+                        {d ? (
+                          <p className={`flex items-center gap-2 rounded-xl p-3 text-sm font-semibold ${d === 'accepted' ? 'bg-ok-50 text-ok' : 'bg-mist text-ink'}`}>
+                            {d === 'accepted' ? <CircleCheck className="size-4" /> : <Ban className="size-4" />}
+                            {d === 'accepted'
+                              ? 'Accepted — it can be published, always with its AI label.'
+                              : 'Declined — it is blocked and will not be published.'}
+                          </p>
+                        ) : (
+                          <div className="flex gap-2">
+                            <button type="button" onClick={() => decideShield(r.id, 'declined')} className="btn-secondary flex-1">
+                              Decline
+                            </button>
+                            <button type="button" onClick={() => decideShield(r.id, 'accepted')} className="btn-primary flex-1">
+                              Accept
+                            </button>
+                          </div>
+                        )}
+                      </div>
+                    </li>
+                  )
+                })}
               </ul>
             )}
           </section>

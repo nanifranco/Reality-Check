@@ -12,7 +12,6 @@ import {
   LockKeyhole,
   Search,
   Settings2,
-  ShieldCheck,
   Upload,
   X,
 } from 'lucide-react'
@@ -20,7 +19,6 @@ import { LogoMark } from '../components/Logo'
 import { ProvenanceLabel, SimulatedTag } from '../components/ProvenanceLabel'
 import { useDemo } from '../context/DemoContext'
 import { IMAGES } from '../data/posts'
-import { composeLikeness, DEMO_FACE, shieldDecision } from '../services/likenessService'
 import { moderate, signalsFromText, type ModerationResult } from '../services/moderationService'
 import { provenanceService, type LinkResult } from '../services/provenanceService'
 import {
@@ -40,7 +38,6 @@ type Step = 'select' | 'disclose' | 'caption' | 'checking' | 'result'
 type Outcome =
   | { kind: 'publication'; decision: PublicationDecision }
   | { kind: 'moderation'; result: ModerationResult }
-  | { kind: 'shield' }
 
 interface Preset {
   id: string
@@ -52,8 +49,6 @@ interface Preset {
   scan: SimulatedScan
   original?: string
   warn?: boolean
-  /** Test image built from the Likeness Shield face. */
-  likeness?: 'ai' | 'real'
 }
 
 export const PRESETS: Preset[] = [
@@ -97,7 +92,7 @@ export const PRESETS: Preset[] = [
   },
 ]
 
-const CHECK_STEPS = ['Reading AI signature', 'Checking original version', 'Likeness Shield: matching protected faces', 'Screening for scams, impersonation & abuse']
+const CHECK_STEPS = ['Reading AI signature', 'Checking original version', 'Screening for scams, impersonation & abuse']
 const VERIFY_STEPS = ['Reading signature of edited version', 'Matching scene with original', 'Writing provenance link']
 const PRIVACY_REASONS = [
   'The original shows my home or location',
@@ -128,7 +123,7 @@ function Steps({ steps, active }: { steps: string[]; active: number }) {
 const wait = (ms: number) => new Promise((r) => setTimeout(r, ms))
 
 export function CreatePostModal({ preset }: { preset?: string }) {
-  const { modal, setModal, addUserPost, markEvent, showToast, setView, shield, addShieldLog } = useDemo()
+  const { modal, setModal, addUserPost, markEvent, showToast, setView } = useDemo()
   const [step, setStep] = useState<Step>('select')
   const [image, setImage] = useState<string | null>(null)
   const [caption, setCaption] = useState('')
@@ -146,48 +141,7 @@ export function CreatePostModal({ preset }: { preset?: string }) {
   const [dragging, setDragging] = useState(false)
   const [showPresenter, setShowPresenter] = useState(false)
   const urls = useRef<string[]>([])
-  const [depicts, setDepicts] = useState(false)
-  const [likenessImgs, setLikenessImgs] = useState<{ ai: string; real: string } | null>(null)
-  const personName = shield.enrolled ? shield.name : 'Candidate Ryu'
-  const personLabel = personName === 'you' ? 'you' : personName.replace(' (fictional)', '')
-
-  useEffect(() => {
-    let alive = true
-    const face = shield.enrolled && shield.face ? shield.face : DEMO_FACE
-    Promise.all([composeLikeness(face, 'ai'), composeLikeness(face, 'real')])
-      .then(([ai, real]) => alive && setLikenessImgs({ ai, real }))
-      .catch(() => undefined)
-    return () => {
-      alive = false
-    }
-  }, [shield.enrolled, shield.face])
-
-  const likenessPresets: Preset[] = likenessImgs
-    ? [
-        {
-          id: 'likeness-ai',
-          title: `AI deepfake of ${personLabel}`,
-          subtitle: 'Face-swapped “leaked video”',
-          image: likenessImgs.ai,
-          caption: `LEAKED: ${personLabel === 'you' ? 'this person' : 'Candidate Ryu'} says they will cancel the election if they lose 😱 Share before it’s deleted!`,
-          declared: 'ai-generated',
-          scan: 'matches-declaration',
-          likeness: 'ai',
-          warn: true,
-        },
-        {
-          id: 'likeness-real',
-          title: `Real phone video of ${personLabel}`,
-          subtitle: 'Recorded on a phone, no AI',
-          image: likenessImgs.real,
-          caption: `Filmed this at tonight’s debate. ${personLabel === 'you' ? 'This person' : 'Candidate Ryu'} lost their temper with volunteers backstage.`,
-          declared: 'human',
-          scan: 'matches-declaration',
-          likeness: 'real',
-        },
-      ]
-    : []
-  const allPresets = [...likenessPresets, ...PRESETS]
+  const allPresets = PRESETS
 
   useEffect(() => {
     const u = urls.current
@@ -195,7 +149,6 @@ export function CreatePostModal({ preset }: { preset?: string }) {
   }, [])
 
   const applyPreset = (p: Preset) => {
-    setDepicts(Boolean(p.likeness))
     setImage(p.image)
     setCaption(p.caption)
     setDeclared(p.declared)
@@ -229,7 +182,6 @@ export function CreatePostModal({ preset }: { preset?: string }) {
   const onPick = (e: ChangeEvent<HTMLInputElement>) => {
     takeFile(e.target.files?.[0], (u) => {
       setImage(u)
-      setDepicts(false)
       setCaption('')
       setDeclared('human')
       setScan('matches-declaration')
@@ -277,20 +229,6 @@ export function CreatePostModal({ preset }: { preset?: string }) {
       await wait(650)
     }
     setCheckStep(CHECK_STEPS.length)
-
-    const sd = shieldDecision({
-      enrolled: shield.enrolled,
-      autoBlock: shield.autoBlock,
-      depictsEnrolledPerson: depicts,
-      isAiContent: eff !== 'human',
-    })
-    if (sd === 'blocked') {
-      setOutcome({ kind: 'shield' })
-      addShieldLog({ kind: 'blocked', text: `AI-generated post showing ${personLabel} (uploaded by @you)`, image: image ?? undefined })
-      markEvent('shield-blocked')
-      setStep('result')
-      return
-    }
 
     const mod = moderate(signalsFromText(caption, eff !== 'human'))
     if (mod.decision !== 'approved') {
@@ -623,42 +561,7 @@ export function CreatePostModal({ preset }: { preset?: string }) {
       {/* STEP 5 — result */}
       {step === 'result' && outcome && (
         <div id="create-result" className="px-6 py-8">
-          {outcome.kind === 'shield' ? (
-            <div className="text-center">
-              <div className="relative mx-auto w-fit">
-                {image && <img src={image} alt="" className="size-28 rounded-2xl object-cover blur-[3px] grayscale" />}
-                <span className="absolute -right-3 -bottom-3 grid size-12 place-items-center rounded-full bg-brand text-white ring-4 ring-white">
-                  <ShieldCheck className="size-6" />
-                </span>
-              </div>
-              <p className="mt-6 text-xl font-bold">Blocked by Likeness Shield</p>
-              <p className="mx-auto mt-2 max-w-sm text-sm text-ink-soft">
-                {personLabel === 'you' ? 'You have' : `${personLabel} has`} protected {personLabel === 'you' ? 'your' : 'their'} face. This AI-generated post shows{' '}
-                {personLabel === 'you' ? 'you' : 'them'} and was not approved, so it was stopped automatically before anyone saw it.
-              </p>
-              <ul className="mx-auto mt-4 max-w-sm space-y-1.5 text-left text-sm">
-                <li className="flex gap-2"><CircleCheck className="mt-0.5 size-4 shrink-0 text-ok" /> The protected person was notified and can approve it (e.g. satire)</li>
-                <li className="flex gap-2"><CircleCheck className="mt-0.5 size-4 shrink-0 text-ok" /> Only AI content is blocked — real recordings are never removed</li>
-                <li className="flex gap-2"><CircleCheck className="mt-0.5 size-4 shrink-0 text-ok" /> You can appeal if the match is wrong</li>
-              </ul>
-              <SimulatedTag className="mt-4">Simulated face match</SimulatedTag>
-              <div className="mx-auto mt-5 flex max-w-sm gap-2">
-                <button type="button" onClick={() => setAppeal('form')} className="btn-secondary flex-1" disabled={appeal !== 'none'}>
-                  <Gavel className="size-4" /> {appeal === 'none' ? 'Appeal' : 'Appeal sent'}
-                </button>
-                <button
-                  type="button"
-                  onClick={() => {
-                    close()
-                    setView('shield')
-                  }}
-                  className="btn-primary flex-1"
-                >
-                  See Likeness Shield
-                </button>
-              </div>
-            </div>
-          ) : outcome.kind === 'moderation' ? (
+          {outcome.kind === 'moderation' ? (
             <div className="text-center">
               <div className={`mx-auto grid size-16 place-items-center rounded-full ${outcome.result.decision === 'blocked' ? 'bg-danger-50 text-danger' : 'bg-warn-50 text-warn'}`}>
                 {outcome.result.decision === 'blocked' ? <Ban className="size-8" /> : <Clock3 className="size-8" />}
@@ -732,14 +635,6 @@ export function CreatePostModal({ preset }: { preset?: string }) {
                     <p className="mt-4 text-xl font-bold">{d.status === 'approved' ? 'Your post has been shared' : d.headline}</p>
                     <p className="mx-auto mt-2 max-w-sm text-sm text-ink-soft">{d.detail}</p>
                     <ProvenanceLabel value={d.label} className="mt-4" />
-                    {depicts && eff === 'human' && d.status === 'approved' && (
-                      <p className="mx-auto mt-4 flex max-w-sm items-start gap-2 rounded-xl bg-brand-50 p-3 text-left text-xs text-brand-700">
-                        <ShieldCheck className="mt-0.5 size-4 shrink-0" />
-                        {shield.enrolled
-                          ? `This shows ${personLabel}, who uses Likeness Shield — but it is a real recording, not AI. Likeness Shield never removes real photos or videos.`
-                          : 'Real recordings of people are never blocked by Likeness Shield — it only stops unapproved AI content.'}
-                      </p>
-                    )}
                     <div className="mx-auto mt-6 flex max-w-sm gap-2">
                       {d.status === 'restricted' ? (
                         <button type="button" id="add-original-button" onClick={() => setStep('disclose')} className="btn-primary flex-1">
