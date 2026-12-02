@@ -10,7 +10,7 @@ import { NotificationsScreen } from '../screens/NotificationsScreen'
 import { PreferencesScreen } from '../screens/PreferencesScreen'
 import { ShieldScreen } from '../screens/ShieldScreen'
 import { useStore } from '../state/store'
-import type { Perspective, Section } from '../types'
+import type { Section } from '../types'
 import { Avatar } from '../ui/Label'
 import { InfoPanel } from './InfoPanel'
 import { PresentationButton, Presenter, usePresenterSteps } from './Presenter'
@@ -36,35 +36,6 @@ function useIsDesktop() {
   return m
 }
 
-function PerspectiveSwitch({ compact = false }: { compact?: boolean }) {
-  const { perspective, setPerspective } = useStore()
-  return (
-    <div role="radiogroup" aria-label="Perspective" className="inline-flex rounded-xl border border-line bg-white p-1">
-      {(Object.keys(PERSPECTIVES) as Perspective[]).map((p) => {
-        const P = PERSPECTIVES[p]
-        const active = perspective === p
-        return (
-          <button
-            key={p}
-            type="button"
-            role="radio"
-            aria-checked={active}
-            onClick={() => setPerspective(p)}
-            title={P.description}
-            className={`flex items-center gap-2 rounded-lg px-2.5 py-1.5 text-xs font-medium transition-colors ${active ? 'bg-brand text-white' : 'text-ink-soft hover:bg-mist'}`}
-          >
-            <Avatar author={P.who} size="xs" />
-            <span className={compact ? 'text-[11px]' : ''}>
-              {compact ? P.label.replace('Protected person', 'Protected') : P.label}
-              <span className={`hidden xl:inline ${active ? 'text-white/70' : 'text-ink-soft/70'}`}> · {P.who.name.split(' ')[0]}</span>
-            </span>
-          </button>
-        )
-      })}
-    </div>
-  )
-}
-
 /** The fictional platform, rendered inside a phone frame on desktop. */
 function Phone({ highlight, isDesktop }: { highlight: string | null; isDesktop: boolean }) {
   const { section, setSection, perspective, notices, resetKey, guideOpen } = useStore()
@@ -87,7 +58,7 @@ function Phone({ highlight, isDesktop }: { highlight: string | null; isDesktop: 
       <div
         id="phone-root"
         className={`relative flex flex-col overflow-hidden bg-white ${
-          isDesktop ? 'h-[min(820px,calc(100dvh-150px))] w-[390px] rounded-[2.4rem]' : guideOpen ? 'h-[calc(100dvh-290px)] w-full' : 'h-[calc(100dvh-130px)] w-full'
+          isDesktop ? 'h-[min(820px,calc(100dvh-150px))] w-[390px] rounded-[2.4rem]' : guideOpen ? 'h-[calc(100dvh-220px)] w-full' : 'h-[calc(100dvh-60px)] w-full'
         }`}
       >
         {isDesktop && (
@@ -142,9 +113,6 @@ export function Shell() {
     <div className="min-h-dvh bg-paper">
       <header className="sticky top-0 z-30 flex h-[60px] items-center justify-between gap-3 border-b border-line bg-paper/95 px-4 backdrop-blur-sm lg:px-6">
         <Logo subtitle={isDesktop} />
-        <div className="hidden md:block">
-          <PerspectiveSwitch />
-        </div>
         <div className="flex items-center gap-2">
           {!isDesktop && (
             <button type="button" onClick={() => setSection(section === 'how' ? 'feed' : 'how')} className="btn-ghost px-2 py-2 text-xs" aria-label="How Reality Check works">
@@ -158,11 +126,6 @@ export function Shell() {
         </div>
       </header>
 
-      {!isDesktop && (
-        <div className="flex justify-center border-b border-line bg-paper py-2 md:hidden">
-          <PerspectiveSwitch compact />
-        </div>
-      )}
 
       {isDesktop ? (
         <div className={`mx-auto grid max-w-[1440px] gap-8 px-6 pt-6 pb-10 ${section === 'how' ? 'grid-cols-[220px_1fr]' : 'grid-cols-[220px_1fr_340px]'}`}>

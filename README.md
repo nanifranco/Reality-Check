@@ -27,8 +27,8 @@ No API keys, accounts or paid services. All images are stored in the repository.
 Desktop: navigation on the left, the Orbit app inside a phone in the centre, and the **Reality Check panel** on the right
 explaining what is happening. On tablets and phones the app fills the screen.
 
-**Perspectives** (switch at the top): **Viewer** (Mina — consuming content), **Creator** (Jun — publishing) and
-**Protected person** (Hana Lim, a fictional news anchor — whose likeness is used through AI).
+The three perspectives follow the app's tabs: Feed/Filters = someone **viewing** (Mina), Create = someone **publishing**
+(Jun), Shield = someone **whose face is protected** (Hana Lim, fictional).
 
 | Section | What it demonstrates |
 | --- | --- |
@@ -36,13 +36,13 @@ explaining what is happening. On tablets and phones the app fills the screen.
 | Create a Post | Share → “Analyzing…” → **No AI found** (publish) or **AI found**. If a real photo was edited with AI it asks for the real photo; without it, the post is published with an AI tag. Adding it shows the changes in red. Examples include the fraud ad (blocked), an ambiguous post (human review) and the satire case |
 | Content Preferences | Two independent toggles that change the feed, preview, explanation and the “AI detection is not perfect” notice |
 | Identity Shield | **Scan my face** (camera; if none is available it uses the demo profile photo) → requests arrive from accounts that want to publish AI posts of you → open the post → **Accept** (published with an AI tag) or **Decline** (never published) |
-| Notifications | Identity Shield requests (open the request), blocked posts, review status updates |
+| Notifications | “Someone wants to post this about you” with the content (no account name), blocked posts, review status updates |
 | How Reality Check Works | Pipeline, labels, false confidence, *context matters*, *consent vs. freedom of expression*, shared responsibility |
 
 ### Labels (never “authentic”)
 
 `AI-generated content` · `AI-modified content — Original available` · `AI-modified content — Original not verified` ·
-`No AI detected` · `Detection inconclusive`
+`Detection inconclusive`. Posts without AI show no label; uploads without AI are simply published.
 
 ### Presentation mode (2–3 minutes)
 

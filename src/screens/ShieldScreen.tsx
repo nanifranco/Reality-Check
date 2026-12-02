@@ -3,8 +3,7 @@ import { Ban, Camera, ChevronRight, CircleCheck, Info, ScanFace, ShieldCheck, Tr
 import { IMAGES } from '../data/content'
 import { composeLikeness } from '../services/likenessService'
 import { REQUESTS, useStore } from '../state/store'
-import type { Post } from '../types'
-import { Avatar, SimTag } from '../ui/Label'
+import { SimTag } from '../ui/Label'
 import { Sheet } from '../ui/Sheet'
 
 const PROMPTS = ['Look straight ahead', 'Turn your head left', 'Now turn right', 'Hold still…']
@@ -114,17 +113,6 @@ export function ShieldScreen({ highlight }: { highlight: string | null }) {
     }
   }, [face, requestImages, setRequestImages])
 
-  const asPost = (r: (typeof REQUESTS)[number]): Post => ({
-    id: `pending-${r.id}`,
-    author: r.from,
-    timeAgo: 'not published',
-    caption: r.caption,
-    image: requestImages[r.id],
-    imageAlt: `${r.kind} showing your face`,
-    analysis: { contentClass: 'ai-generated', confidence: 'high', signature: { available: false }, findings: [] },
-    stats: { likes: 0, comments: 0, shares: 0 },
-  })
-
   return (
     <div id="shield-area" className={`space-y-4 p-4 ${highlight === 'shield-area' ? 'guide-target' : ''}`}>
       <div className="flex items-center gap-3">
@@ -188,14 +176,13 @@ export function ShieldScreen({ highlight }: { highlight: string | null }) {
                         onClick={() => setOpen(r.id)}
                         className="flex w-full items-center gap-3 rounded-2xl border border-line bg-white p-3 text-left hover:bg-mist"
                       >
-                        <Avatar author={r.from} size="sm" />
+                        {requestImages[r.id] && <img src={requestImages[r.id]} alt="" className="size-14 shrink-0 rounded-lg object-cover" />}
                         <span className="min-w-0 flex-1 text-[13px]">
-                          <strong>@{r.from.handle}</strong> wants to publish a post of you
+                          <strong>Someone wants to post this about you</strong>
                           <span className={`mt-0.5 block text-xs font-medium ${d === 'accepted' ? 'text-ok' : d === 'declined' ? 'text-danger' : 'text-ink-soft'}`}>
                             {d === 'accepted' ? 'Accepted · published' : d === 'declined' ? 'Declined · not published' : 'Tap to see the post'}
                           </span>
                         </span>
-                        {requestImages[r.id] && <img src={requestImages[r.id]} alt="" className="size-12 shrink-0 rounded-lg object-cover" />}
                         <ChevronRight className="size-4 shrink-0 text-ink-soft" />
                       </button>
                     </li>
@@ -211,25 +198,13 @@ export function ShieldScreen({ highlight }: { highlight: string | null }) {
         </>
       )}
 
-      <Sheet open={Boolean(req)} onClose={() => setOpen(null)} title="Review the post" id="request-sheet">
+      <Sheet open={Boolean(req)} onClose={() => setOpen(null)} title="Someone wants to post about you" id="request-sheet">
         {req && (
           <div className="space-y-3">
-            <p className="text-xs text-ink-soft">
-              <strong className="text-ink">@{req.from.handle}</strong> wants to publish this. Nobody can see it unless you accept.
-            </p>
-            {/* The post exactly as it would look in the feed */}
+            <p className="text-sm">Someone wants to post this about you. Nobody can see it unless you accept.</p>
             <div className="overflow-hidden rounded-2xl border border-line">
-              <div className="flex items-center gap-2.5 px-3 py-2.5">
-                <Avatar author={req.from} size="xs" />
-                <p className="text-[13px]">
-                  <span className="font-semibold">{req.from.handle}</span> <span className="text-ink-soft">· not published</span>
-                </p>
-              </div>
-              {requestImages[req.id] && <img src={requestImages[req.id]} alt={asPost(req).imageAlt} className={`w-full ${decisions[req.id] === 'declined' ? 'opacity-40 grayscale' : ''}`} />}
-              <p className="px-3 py-2.5 text-[13px]">
-                <span className="mr-1 font-semibold">{req.from.handle}</span>
-                {req.caption}
-              </p>
+              {requestImages[req.id] && <img src={requestImages[req.id]} alt="Content someone wants to post about you" className={`w-full ${decisions[req.id] === 'declined' ? 'opacity-40 grayscale' : ''}`} />}
+              <p className="px-3 py-2.5 text-[13px]">{req.caption}</p>
             </div>
             {decisions[req.id] ? (
               <p className={`flex items-center gap-2 rounded-xl p-3 text-sm font-medium ${decisions[req.id] === 'accepted' ? 'bg-ok-50 text-ok' : 'bg-danger-50 text-danger'}`}>

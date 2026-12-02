@@ -82,6 +82,7 @@ export function PostCard({ post, highlight, isDesktop }: { post: Post; highlight
   const [playing, setPlaying] = useState(false)
   const canReveal = Boolean(post.original) && post.analysis.original === 'available'
   const selected = selectedPostId === post.id
+  const labelled = post.analysis.contentClass !== 'no-ai'
 
   const openInfo = () => {
     selectPost(post.id)
@@ -102,10 +103,12 @@ export function PostCard({ post, highlight, isDesktop }: { post: Post; highlight
             <span className="font-semibold">{post.author.handle}</span>
             <span className="text-ink-soft"> · {post.timeAgo}</span>
           </p>
-          <button type="button" onClick={openInfo} className="mt-1 flex max-w-full items-center gap-1 text-left" aria-label="Content information">
-            <ContentLabel analysis={post.analysis} />
-            <Info className="size-3.5 shrink-0 text-ink-soft" aria-hidden />
-          </button>
+          {labelled && (
+            <button type="button" onClick={openInfo} className="mt-1 flex max-w-full items-center gap-1 text-left" aria-label="Content information">
+              <ContentLabel analysis={post.analysis} />
+              <Info className="size-3.5 shrink-0 text-ink-soft" aria-hidden />
+            </button>
+          )}
         </div>
         <MoreHorizontal className="size-5 text-ink-soft" aria-hidden />
       </header>
@@ -182,9 +185,11 @@ export function PostCard({ post, highlight, isDesktop }: { post: Post; highlight
           <span className="mr-1 font-semibold">{post.author.handle}</span>
           {post.caption}
         </p>
-        <button type="button" onClick={openInfo} className="text-xs text-ink-soft hover:text-ink">
-          Content information
-        </button>
+        {labelled && (
+          <button type="button" onClick={openInfo} className="text-xs text-ink-soft hover:text-ink">
+            Content information
+          </button>
+        )}
       </div>
 
       {!isDesktop && (

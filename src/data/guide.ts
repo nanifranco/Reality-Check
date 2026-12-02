@@ -18,7 +18,7 @@ export interface GuideStep {
 export const GUIDE: GuideStep[] = [
   {
     title: 'Browse a normal feed',
-    say: 'This is Orbit, a fictional social network with Reality Check built in. Every post carries a quiet label — no warnings, no verdicts.',
+    say: 'This is Orbit, a fictional social network with Reality Check built in. Posts made or edited with AI carry a quiet label; everything else looks normal.',
     perspective: 'viewer',
     section: 'feed',
     target: 'feed-top',
@@ -60,7 +60,7 @@ export const GUIDE: GuideStep[] = [
   },
   {
     title: 'Identity Shield — say no',
-    say: 'Press “Scan my face”. Seconds later, accounts ask to publish AI posts of this face. Open one, look at the post, and decline it.',
+    say: 'Press “Scan my face”. Seconds later: “Someone wants to post this about you.” Open it, look at the content, and decline it.',
     perspective: 'protected',
     section: 'shield',
     target: 'shield-area',

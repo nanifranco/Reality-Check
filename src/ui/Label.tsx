@@ -11,6 +11,8 @@ const STYLE: Record<ContentClass, { cls: string; Icon: typeof Info }> = {
 
 /** Subtle provenance label shown on posts. */
 export function ContentLabel({ analysis, size = 'sm', className = '' }: { analysis: Analysis; size?: 'sm' | 'md'; className?: string }) {
+  // Posts without AI carry no label at all.
+  if (analysis.contentClass === 'no-ai') return null
   const { cls, Icon } = STYLE[analysis.contentClass]
   return (
     <span

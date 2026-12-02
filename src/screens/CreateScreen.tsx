@@ -84,8 +84,11 @@ export function CreateScreen() {
   const analyze = async () => {
     setPhase('analyzing')
     await wait(2200)
-    setAnalysis(scenario ? { ...scenario.analysis } : { ...UPLOAD_RESULTS[demoAi ? 'ai-modified' : 'no-ai'] })
-    setPhase('verdict')
+    const a = scenario ? { ...scenario.analysis } : { ...UPLOAD_RESULTS[demoAi ? 'ai-modified' : 'no-ai'] }
+    setAnalysis(a)
+    // No AI: nothing to say — it is simply published.
+    if (a.contentClass === 'no-ai') finish(a)
+    else setPhase('verdict')
   }
 
   const addOriginal = async (orig: string) => {
@@ -101,12 +104,13 @@ export function CreateScreen() {
     setPhase('verdict')
   }
 
-  const finish = () => {
-    if (!analysis) return
+  function finish(given?: Analysis) {
+    const base = given ?? analysis
+    if (!base) return
     const final: Analysis =
-      analysis.contentClass === 'ai-modified'
-        ? { ...analysis, original: original && comparison?.outcome === 'matched' ? 'available' : 'not-verified' }
-        : analysis
+      base.contentClass === 'ai-modified'
+        ? { ...base, original: original && comparison?.outcome === 'matched' ? 'available' : 'not-verified' }
+        : base
     setAnalysis(final)
     const r = moderate({
       aiClass: final.contentClass,
@@ -244,7 +248,7 @@ export function CreateScreen() {
               <CircleCheck className="size-6" /> No AI found
             </p>
             <p className="text-sm text-ink-soft">You can publish your photo.</p>
-            <button type="button" id="publish-now" onClick={finish} className="btn-primary w-full">
+            <button type="button" id="publish-now" onClick={() => finish()} className="btn-primary w-full">
               Publish
             </button>
           </div>
@@ -259,7 +263,7 @@ export function CreateScreen() {
             {analysis.contentClass === 'ai-generated' ? (
               <>
                 <p className="text-center text-sm text-ink-soft">This image was made with AI. It will be published with an AI tag.</p>
-                <button type="button" id="publish-now" onClick={finish} className="btn-primary w-full">
+                <button type="button" id="publish-now" onClick={() => finish()} className="btn-primary w-full">
                   Publish with AI tag
                 </button>
               </>
@@ -277,7 +281,7 @@ export function CreateScreen() {
                     )}
                   </p>
                 </div>
-                <button type="button" id="publish-now" onClick={finish} className="btn-primary w-full">
+                <button type="button" id="publish-now" onClick={() => finish()} className="btn-primary w-full">
                   Publish
                 </button>
               </>
@@ -302,7 +306,7 @@ export function CreateScreen() {
                     if (u) addOriginal(u)
                   }}
                 />
-                <button type="button" id="continue-without" onClick={finish} className="btn-ghost w-full">
+                <button type="button" id="continue-without" onClick={() => finish()} className="btn-ghost w-full">
                   I don’t want to add it
                 </button>
                 <p className="text-center text-xs text-ink-soft">Without the real photo, it will be published with an AI tag.</p>
@@ -390,9 +394,11 @@ export function CreateScreen() {
                 New post
               </button>
             </div>
-            <p className="text-center text-[11px] text-ink-soft">
-              Tag: {labelText(analysis)} · <SimTag />
-            </p>
+            {analysis.contentClass !== 'no-ai' && (
+              <p className="text-center text-[11px] text-ink-soft">
+                Tag: {labelText(analysis)} · <SimTag />
+              </p>
+            )}
           </div>
         )}
       </div>

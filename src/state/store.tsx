@@ -93,7 +93,7 @@ const uid = (p: string) => `${p}-${Date.now().toString(36)}-${Math.random().toSt
 
 export function StoreProvider({ children }: { children: ReactNode }) {
   const [perspective, setPerspectiveState] = useState<Perspective>('viewer')
-  const [section, setSection] = useState<Section>('feed')
+  const [section, setSectionState] = useState<Section>('feed')
   const [prefs, setPrefsState] = useState<FeedPreferences>(() => loadPreferences())
   const [userPosts, setUserPosts] = useState<Post[]>([])
   const [selectedPostId, setSelectedPostId] = useState<string | null>(null)
@@ -132,10 +132,21 @@ export function StoreProvider({ children }: { children: ReactNode }) {
     setNotices((list) => [{ ...n, id: uid('n'), read: false, at: Date.now() }, ...list])
   }, [])
 
-  const setPerspective = useCallback((p: Perspective, goTo = true) => {
-    setPerspectiveState(p)
-    if (goTo) setSection(p === 'viewer' ? 'feed' : p === 'creator' ? 'create' : 'shield')
+  /** The person using the phone follows the screen: feed → viewer, create → creator, shield → protected person. */
+  const setSection = useCallback((s: Section) => {
+    setSectionState(s)
+    if (s === 'feed' || s === 'preferences') setPerspectiveState('viewer')
+    if (s === 'create') setPerspectiveState('creator')
+    if (s === 'shield') setPerspectiveState('protected')
   }, [])
+
+  const setPerspective = useCallback(
+    (p: Perspective, goTo = true) => {
+      setPerspectiveState(p)
+      if (goTo) setSection(p === 'viewer' ? 'feed' : p === 'creator' ? 'create' : 'shield')
+    },
+    [setSection],
+  )
 
   const setPrefs = useCallback(
     (p: FeedPreferences) => {
@@ -167,11 +178,11 @@ export function StoreProvider({ children }: { children: ReactNode }) {
             kind: 'identity',
             audience: 'protected',
             title: 'Identity Shield',
-            text: `@${r.from.handle} wants to publish a post of you (${r.kind}).`,
+            text: 'Someone wants to post this about you.',
             refId: r.id,
           }),
         )
-        showToast('2 people want to post AI content of you')
+        showToast('Someone wants to post about you')
       })
     },
     [later, notify, showToast],
@@ -278,7 +289,7 @@ export function StoreProvider({ children }: { children: ReactNode }) {
     clearPreferences()
     setPrefsState({ ...DEFAULT_PREFERENCES })
     setPerspectiveState('viewer')
-    setSection('feed')
+    setSectionState('feed')
     setUserPosts([])
     setSelectedPostId(null)
     setShieldState('off')
@@ -335,7 +346,7 @@ export function StoreProvider({ children }: { children: ReactNode }) {
       resetDemo,
     }),
     [
-      perspective, setPerspective, section, prefs, setPrefs, userPosts, publish, selectedPostId, selectPost, shield, face, activateShield,
+      perspective, setPerspective, section, setSection, prefs, setPrefs, userPosts, publish, selectedPostId, selectPost, shield, face, activateShield,
       deleteRegistration, requestImages, requestsArrived, decisions, decideRequest, reviews, startReview, notices, notify, markAllRead,
       createPreset, loadScenario, events, markEvent, guideOpen, guideStep, toast, showToast, resetKey, resetDemo,
     ],
