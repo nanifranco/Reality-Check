@@ -1,11 +1,10 @@
-import { DemoProvider } from './context/DemoContext'
-import { SocialApp } from './social/SocialApp'
+import { Shell } from './app/Shell'
+import { StoreProvider } from './state/store'
 
-/** The site is the demo: a fictional social app ("Orbit") with Reality Check integrated. */
 export default function App() {
   return (
-    <DemoProvider>
-      <SocialApp />
-    </DemoProvider>
+    <StoreProvider>
+      <Shell />
+    </StoreProvider>
   )
 }

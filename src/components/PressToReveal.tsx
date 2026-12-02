@@ -136,7 +136,7 @@ export function PressToReveal({
           alt=""
           draggable={false}
           aria-hidden="true"
-          className={`pointer-events-none absolute inset-0 h-full w-full object-cover transition-opacity duration-100 ${
+          className={`pointer-events-none absolute inset-0 h-full w-full object-cover transition-opacity duration-300 ease-out ${
             showOriginal ? 'opacity-100' : 'opacity-0'
           }`}
         />
@@ -144,23 +144,23 @@ export function PressToReveal({
         {/* State badge */}
         <div className="pointer-events-none absolute top-3 left-3">
           {showOriginal ? (
-            <span className="inline-flex items-center gap-1.5 rounded-full bg-white/95 px-2.5 py-1 text-xs font-semibold text-ok shadow-card">
+            <span className="inline-flex items-center gap-1.5 rounded-full bg-white/95 px-2.5 py-1 text-xs font-semibold text-brand shadow-card">
               <Eye className="size-3.5" aria-hidden /> Original
             </span>
           ) : (
-            <span className="inline-flex items-center gap-1.5 rounded-full bg-ink/80 px-2.5 py-1 text-xs font-semibold text-white backdrop-blur">
-              AI-modified version
+            <span className="inline-flex items-center gap-1.5 rounded-full bg-ink/70 px-2.5 py-1 text-[11px] font-medium text-white">
+              Published version
             </span>
           )}
         </div>
 
         {/* Hint */}
         <div
-          className={`pointer-events-none absolute bottom-3 left-3 inline-flex items-center gap-1.5 rounded-full bg-ink/75 px-3 py-1.5 text-xs font-medium text-white backdrop-blur transition-opacity ${
+          className={`pointer-events-none absolute bottom-3 left-3 inline-flex items-center gap-1.5 rounded-full bg-ink/70 px-3 py-1.5 text-xs font-medium text-white transition-opacity ${
             showOriginal ? 'opacity-0' : 'opacity-100'
           }`}
         >
-          <Hand className="size-3.5" aria-hidden /> Hold to reveal original
+          <Hand className="size-3.5" aria-hidden /> Press and hold to see original
         </div>
       </div>
 
@@ -181,7 +181,7 @@ export function PressToReveal({
         </div>
       )}
       <span className="sr-only" aria-live="polite">
-        {showOriginal ? 'Showing original image' : 'Showing AI-modified image'}
+        {showOriginal ? 'Showing original image' : 'Showing published image'}
       </span>
     </div>
   )

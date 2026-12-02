@@ -1,34 +1,30 @@
-/** Small, failure-tolerant wrapper around localStorage. */
 import { DEFAULT_PREFERENCES } from './feedService'
 import type { FeedPreferences } from '../types'
 
-const PREFS_KEY = 'reality-check:feed-preferences:v1'
+const KEY = 'reality-check:preferences:v2'
 
 export function loadPreferences(): FeedPreferences {
   try {
-    const raw = window.localStorage.getItem(PREFS_KEY)
+    const raw = window.localStorage.getItem(KEY)
     if (!raw) return { ...DEFAULT_PREFERENCES }
-    const parsed = JSON.parse(raw) as Partial<FeedPreferences>
-    return {
-      hideAiGenerated: Boolean(parsed.hideAiGenerated),
-      hideAiModified: Boolean(parsed.hideAiModified),
-    }
+    const p = JSON.parse(raw) as Partial<FeedPreferences>
+    return { hideAiGenerated: Boolean(p.hideAiGenerated), hideAiModified: Boolean(p.hideAiModified) }
   } catch {
     return { ...DEFAULT_PREFERENCES }
   }
 }
 
-export function savePreferences(prefs: FeedPreferences) {
+export function savePreferences(p: FeedPreferences) {
   try {
-    window.localStorage.setItem(PREFS_KEY, JSON.stringify(prefs))
+    window.localStorage.setItem(KEY, JSON.stringify(p))
   } catch {
-    /* storage unavailable (private mode, etc.) — preferences stay in memory */
+    /* storage unavailable */
   }
 }
 
 export function clearPreferences() {
   try {
-    window.localStorage.removeItem(PREFS_KEY)
+    window.localStorage.removeItem(KEY)
   } catch {
     /* ignore */
   }

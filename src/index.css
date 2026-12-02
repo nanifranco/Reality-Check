@@ -4,23 +4,26 @@
 @theme {
   --font-sans: 'Inter Variable', 'Inter', ui-sans-serif, system-ui, -apple-system, 'Segoe UI', sans-serif;
 
-  --color-brand: #2868ce;
-  --color-brand-600: #1f57b3;
-  --color-brand-700: #184690;
-  --color-brand-50: #eef4fd;
-  --color-brand-100: #dbe8fb;
-  --color-sky: #8eb8f0;
-  --color-ink: #202124;
-  --color-ink-soft: #5f6368;
-  --color-mist: #f1f3f5;
-  --color-line: #e3e6ea;
+  /* Deep navy primary, muted blues, warm neutrals */
+  --color-brand: #1b2a4a;
+  --color-brand-600: #15223d;
+  --color-brand-700: #0f1a30;
+  --color-brand-50: #eef1f6;
+  --color-brand-100: #dce3ee;
+  --color-sky: #6f8db8;
+  --color-sky-soft: #c9d6e8;
+  --color-ink: #1c1f26;
+  --color-ink-soft: #6b6f78;
+  --color-mist: #f1eee8;
+  --color-paper: #f7f5f0;
+  --color-line: #e4dfd6;
 
-  --color-ok: #1e8e5a;
-  --color-ok-50: #e8f6ef;
-  --color-warn: #b26a00;
-  --color-warn-50: #fff4e0;
-  --color-danger: #c5362f;
-  --color-danger-50: #fdecea;
+  --color-ok: #2f7a55;
+  --color-ok-50: #e9f2ec;
+  --color-warn: #9a6512;
+  --color-warn-50: #f8f0e1;
+  --color-danger: #a8342d;
+  --color-danger-50: #f7e9e7;
 
   --shadow-card: 0 1px 2px rgb(32 33 36 / 0.06), 0 4px 16px rgb(32 33 36 / 0.06);
   --shadow-lift: 0 2px 4px rgb(32 33 36 / 0.06), 0 12px 32px rgb(32 33 36 / 0.1);
@@ -28,13 +31,14 @@
   --animate-pulse-ring: pulse-ring 1.6s ease-out infinite;
   --animate-fade-in: fade-in 0.25s ease-out both;
   --animate-slide-up: slide-up 0.3s ease-out both;
+  --animate-scan: scan 2.4s ease-in-out infinite;
   --animate-heart-pop: heart-pop 0.9s ease-out both;
   --animate-story: story-progress linear both;
 
   @keyframes pulse-ring {
-    0% { box-shadow: 0 0 0 0 rgb(40 104 206 / 0.55); }
-    70% { box-shadow: 0 0 0 12px rgb(40 104 206 / 0); }
-    100% { box-shadow: 0 0 0 0 rgb(40 104 206 / 0); }
+    0% { box-shadow: 0 0 0 0 rgb(27 42 74 / 0.45); }
+    70% { box-shadow: 0 0 0 12px rgb(27 42 74 / 0); }
+    100% { box-shadow: 0 0 0 0 rgb(27 42 74 / 0); }
   }
   @keyframes fade-in {
     from { opacity: 0; }
@@ -52,6 +56,10 @@
     from { width: 0%; }
     to { width: 100%; }
   }
+  @keyframes scan {
+    0%, 100% { top: 8%; }
+    50% { top: 88%; }
+  }
   @keyframes slide-up {
     from { opacity: 0; transform: translateY(8px); }
     to { opacity: 1; transform: translateY(0); }
@@ -64,7 +72,7 @@
     scroll-behavior: smooth;
   }
   body {
-    @apply bg-white font-sans text-ink antialiased;
+    @apply bg-paper font-sans text-ink antialiased;
     font-feature-settings: 'cv11', 'ss01';
   }
   :focus-visible {
