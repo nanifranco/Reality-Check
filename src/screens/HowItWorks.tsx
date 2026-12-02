@@ -13,7 +13,6 @@ const CLASSES: { c: ContentClass; a: Analysis }[] = (
     ['ai-generated', {}],
     ['ai-modified', { original: 'available' }],
     ['ai-modified', { original: 'not-verified' }],
-    ['minor-edits', {}],
     ['no-ai', {}],
     ['inconclusive', {}],
   ] as const
@@ -122,10 +121,6 @@ export function HowItWorks() {
             </div>
           ))}
         </div>
-        <p className="mt-4 text-sm text-ink-soft">
-          Minor cosmetic changes — brightness, colour, light retouching — are labelled “Minor edits” and never require sharing
-          an original.
-        </p>
       </section>
 
       <section>

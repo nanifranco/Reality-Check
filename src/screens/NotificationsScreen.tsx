@@ -3,7 +3,6 @@ import { Ban, Bell, CircleCheck, Clock3, ScanFace, ShieldCheck } from 'lucide-re
 import { PERSPECTIVES } from '../data/content'
 import { useStore, type Notice } from '../state/store'
 import type { Perspective } from '../types'
-import { IdentityRequest } from './IdentityRequest'
 
 const ICON: Record<Notice['kind'], typeof Bell> = {
   identity: ScanFace,
@@ -13,8 +12,8 @@ const ICON: Record<Notice['kind'], typeof Bell> = {
   shield: ShieldCheck,
 }
 
-export function NotificationsScreen({ highlight }: { highlight: string | null }) {
-  const { notices, perspective, attempts, reviews, markAllRead } = useStore()
+export function NotificationsScreen() {
+  const { notices, perspective, reviews, markAllRead, setSection, setPerspective, decisions } = useStore()
   const [who, setWho] = useState<Perspective | 'all'>(perspective)
   useEffect(() => setWho(perspective), [perspective])
   useEffect(() => {
@@ -22,7 +21,6 @@ export function NotificationsScreen({ highlight }: { highlight: string | null })
   }, [who, notices.length, markAllRead])
 
   const list = notices.filter((n) => who === 'all' || n.audience === who)
-  const firstIdentity = list.find((n) => n.kind === 'identity' && n.refId)
 
   return (
     <div className="p-4">
@@ -50,11 +48,30 @@ export function NotificationsScreen({ highlight }: { highlight: string | null })
         <ul className="mt-4 space-y-3">
           {list.map((n) => {
             const Icon = ICON[n.kind]
-            const attempt = n.kind === 'identity' && n.refId ? attempts.find((a) => a.id === n.refId) : null
-            if (attempt) {
+            if (n.kind === 'identity' && n.refId) {
+              const d = decisions[n.refId]
               return (
                 <li key={n.id}>
-                  <IdentityRequest attempt={attempt} highlight={highlight === 'identity-request' && n === firstIdentity} />
+                  <button
+                    type="button"
+                    id={`notice-${n.refId}`}
+                    onClick={() => {
+                      setPerspective('protected', false)
+                      setSection('shield')
+                    }}
+                    className="flex w-full gap-3 rounded-2xl border border-brand-100 bg-brand-50 p-3 text-left"
+                  >
+                    <span className="grid size-9 shrink-0 place-items-center rounded-full bg-brand text-white">
+                      <ScanFace className="size-4" />
+                    </span>
+                    <span className="min-w-0 flex-1 text-sm">
+                      <span className="block font-medium">{n.title}</span>
+                      <span className="block text-xs text-ink">{n.text}</span>
+                      <span className={`mt-1 block text-xs font-semibold ${d === 'accepted' ? 'text-ok' : d === 'declined' ? 'text-danger' : 'text-brand'}`}>
+                        {d === 'accepted' ? 'Accepted' : d === 'declined' ? 'Declined' : 'Review post →'}
+                      </span>
+                    </span>
+                  </button>
                 </li>
               )
             }

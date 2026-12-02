@@ -42,8 +42,8 @@ export function PreferencesScreen({ highlight }: { highlight: string | null }) {
           id="pref-modified"
           checked={prefs.hideAiModified}
           onChange={(v) => setPrefs({ ...prefs, hideAiModified: v })}
-          title="Hide partially AI-modified or enhanced content"
-          desc="Real photos with AI edits, including minor AI enhancements."
+          title="Hide AI-modified content"
+          desc="Real photos that were edited with AI."
         />
       </div>
 

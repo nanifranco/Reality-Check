@@ -78,7 +78,7 @@ function Phone({ highlight, isDesktop }: { highlight: string | null; isDesktop: 
       {section === 'create' && <CreateScreen />}
       {section === 'preferences' && <PreferencesScreen highlight={highlight} />}
       {section === 'shield' && <ShieldScreen highlight={highlight} />}
-      {section === 'notifications' && <NotificationsScreen highlight={highlight} />}
+      {section === 'notifications' && <NotificationsScreen />}
     </>
   )
 

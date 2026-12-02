@@ -53,8 +53,7 @@ export function InfoPanel() {
         <>
           <Card title="Analysed before publication" icon={<Info className="size-4 text-sky" />}>
             <p>
-              Every upload goes through the same five stages. Significantly AI-modified images ask for the original; minor
-              cosmetic edits don’t. Harmful uses are stopped <em>before</em> anyone sees them.
+              Every upload is analysed. If AI is found in a real photo, you’re asked for the original — or it’s published with an AI tag. Harmful uses are stopped <em>before</em> anyone sees them.
             </p>
           </Card>
           <Card title="Three moderation outcomes">
@@ -78,15 +77,15 @@ export function InfoPanel() {
 
       {(section === 'shield' || section === 'notifications') && (
         <>
-          <Card title="What Identity Shield covers" icon={<ScanFace className="size-4 text-sky" />}>
-            <ul className="space-y-2">
-              <li>✓ AI-generated or AI-manipulated content showing a registered person.</li>
-              <li>✗ Ordinary photos and videos — it gives no control over those.</li>
-              <li>✗ Legitimate satire or criticism — conflicts go to human review instead of automatic blocking.</li>
-            </ul>
+          <Card title="How Identity Shield works" icon={<ScanFace className="size-4 text-sky" />}>
+            <ol className="list-decimal space-y-1.5 pl-4">
+              <li>You scan your face once.</li>
+              <li>Someone tries to post AI content of you → you get a request.</li>
+              <li>You see the post and choose: <strong>Accept</strong> (published with an AI tag) or <strong>Decline</strong> (never published).</li>
+            </ol>
           </Card>
-          <Card title="Decisions change publication">
-            <p>Approve → the post is published with an AI label, if it passes the platform’s other policies. Reject → it is never published.</p>
+          <Card title="What it doesn’t do">
+            <p>Real photos and videos of you are never blocked — it only covers AI content. And it can’t silence legitimate satire: those cases go to human review.</p>
           </Card>
         </>
       )}

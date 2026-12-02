@@ -12,8 +12,6 @@ export interface GuideStep {
   scenario?: string
   /** Select this post in the info panel. */
   selectPost?: string
-  /** Make sure Identity Shield is active and an attempt is waiting. */
-  ensureAttempt?: boolean
   doneWhen?: DemoEvent
 }
 
@@ -61,13 +59,12 @@ export const GUIDE: GuideStep[] = [
     doneWhen: 'fraud-blocked',
   },
   {
-    title: 'Identity Shield — reject unauthorised use',
-    say: 'Hana Lim protected her likeness. Someone tried to publish an AI image of her. She sees the preview, the platform and the AI use — and rejects it.',
+    title: 'Identity Shield — say no',
+    say: 'Press “Scan my face”. Seconds later, accounts ask to publish AI posts of this face. Open one, look at the post, and decline it.',
     perspective: 'protected',
-    section: 'notifications',
-    ensureAttempt: true,
-    target: 'identity-request',
-    doneWhen: 'identity-rejected',
+    section: 'shield',
+    target: 'shield-area',
+    doneWhen: 'identity-decided',
   },
   {
     title: 'The political satire exception',

@@ -33,16 +33,16 @@ explaining what is happening. On tablets and phones the app fills the screen.
 | Section | What it demonstrates |
 | --- | --- |
 | Social Feed | Labels on every post, *Content information* panel, **Press to Reveal** on the AI-modified crowd photo (plus *Show original* button), Share Pause for AI content |
-| Create a Post | Animated 5-stage analysis, original verification (upload / continue without), pixel comparison with highlighted differences, moderation scenarios A/B/C, context and satire cases |
+| Create a Post | Share → “Analyzing…” → **No AI found** (publish) or **AI found**. If a real photo was edited with AI it asks for the real photo; without it, the post is published with an AI tag. Adding it shows the changes in red. Examples include the fraud ad (blocked), an ambiguous post (human review) and the satire case |
 | Content Preferences | Two independent toggles that change the feed, preview, explanation and the “AI detection is not perfect” notice |
-| Identity Shield | Introduction → simulated face registration (no camera) → consent → protection status, notification history, deactivate & delete |
-| Notifications | Identity Shield alerts with preview, platform, detected AI use, status and **Approve / Reject**; review status updates |
+| Identity Shield | **Scan my face** (camera; if none is available it uses the demo profile photo) → requests arrive from accounts that want to publish AI posts of you → open the post → **Accept** (published with an AI tag) or **Decline** (never published) |
+| Notifications | Identity Shield requests (open the request), blocked posts, review status updates |
 | How Reality Check Works | Pipeline, labels, false confidence, *context matters*, *consent vs. freedom of expression*, shared responsibility |
 
 ### Labels (never “authentic”)
 
 `AI-generated content` · `AI-modified content — Original available` · `AI-modified content — Original not verified` ·
-`Minor edits` · `No AI detected` · `Detection inconclusive`
+`No AI detected` · `Detection inconclusive`
 
 ### Presentation mode (2–3 minutes)
 
@@ -54,7 +54,7 @@ Press **Presentation mode** (top right). Steps appear in the right-hand panel (b
 3. Press and hold to reveal the original
 4. Change AI content preferences → feed updates
 5. Publish the fraudulent investment ad → blocked before publication
-6. Identity Shield notification → reject unauthorised use
+6. Identity Shield → scan your face → decline a request to post AI content of you
 7. Political satire exception → human review (and compare with the blocked “real statement”)
 
 **Reset** (top bar) or **Restart demo** restores everything, including saved preferences.
@@ -68,8 +68,8 @@ content verification.
 | --- | --- |
 | Navigation, perspectives, shared state, reset, presentation mode | AI detection results and confidence (pre-written per sample; you choose the result for your own uploads) |
 | Press to Reveal (mouse, touch, keyboard, accessible button) | Digital signature checks |
-| Feed filtering with two independent, persisted preferences | Face registration (illustrated profile, **no camera, no biometric data**) |
-| Image upload & preview; original comparison with a real pixel diff overlay | Face matching for Identity Shield attempts |
+| Feed filtering with two independent, persisted preferences | Face matching (requests are built from your scan; the picture stays in memory and is never uploaded) |
+| Image upload & preview; original comparison with a real pixel diff overlay; camera face scan | “AI found / No AI found” results (pre-set per example; a demo checkbox for your own photos) |
 | Moderation policy rules (blocked / review / approved) and Identity Shield decisions that change publication status | The signals moderation rules consume; human-review progress and outcome |
 
 ## Architecture

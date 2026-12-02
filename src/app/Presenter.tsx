@@ -28,10 +28,6 @@ export function usePresenterSteps() {
     s.setSection(step.section)
     if (step.scenario) s.loadScenario(step.scenario)
     if (step.selectPost) s.selectPost(step.selectPost)
-    if (step.ensureAttempt) {
-      if (s.shield !== 'active') s.setShield('active')
-      if (!s.attempts.some((a) => a.status === 'awaiting')) s.simulateAttempt()
-    }
     const t = window.setTimeout(() => {
       if (step.target) revealInPhone(step.target, step.target === 'feed-top' ? 'start' : 'center')
     }, 350)

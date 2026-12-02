@@ -1,6 +1,7 @@
 import { describe, expect, it } from 'vitest'
 import { FEED, SCENARIOS } from '../data/content'
 import { countRegions } from './comparisonService'
+import { shieldDecision } from './likenessService'
 import { asksForOriginal, ANALYSIS_STAGES, UPLOAD_RESULTS } from './detectionService'
 import { filterFeed } from './feedService'
 import { labelText } from './labels'
@@ -15,7 +16,7 @@ describe('labels', () => {
     expect(labelText({ ...base, contentClass: 'ai-modified', original: 'not-verified' })).toBe('AI-modified content — Original not verified')
   })
   it('never claims authenticity', () => {
-    for (const c of ['ai-generated', 'ai-modified', 'minor-edits', 'no-ai', 'inconclusive'] as const) {
+    for (const c of ['ai-generated', 'ai-modified', 'no-ai', 'inconclusive'] as const) {
       expect(labelText({ ...base, contentClass: c }).toLowerCase()).not.toMatch(/authentic|real|verified real|genuine/)
     }
     expect(labelText(base)).toBe('No AI detected')
@@ -29,7 +30,7 @@ describe('detection', () => {
   })
   it('asks for the original only for significant AI modification', () => {
     expect(asksForOriginal(UPLOAD_RESULTS['ai-modified'])).toBe(true)
-    expect(asksForOriginal(UPLOAD_RESULTS['minor-edits'])).toBe(false)
+    expect(asksForOriginal(UPLOAD_RESULTS['no-ai'])).toBe(false)
     expect(asksForOriginal(UPLOAD_RESULTS['ai-generated'])).toBe(false)
   })
 })
@@ -37,11 +38,11 @@ describe('detection', () => {
 describe('feed preferences', () => {
   it('feed includes the required sample types', () => {
     const classes = new Set(FEED.map((p) => p.analysis.contentClass))
-    for (const c of ['ai-generated', 'ai-modified', 'minor-edits', 'no-ai', 'inconclusive']) expect(classes.has(c as never)).toBe(true)
+    for (const c of ['ai-generated', 'ai-modified', 'no-ai', 'inconclusive']) expect(classes.has(c as never)).toBe(true)
   })
   it('toggles are independent', () => {
     const gen = FEED.filter((p) => p.analysis.contentClass === 'ai-generated').length
-    const mod = FEED.filter((p) => ['ai-modified', 'minor-edits'].includes(p.analysis.contentClass)).length
+    const mod = FEED.filter((p) => p.analysis.contentClass === 'ai-modified').length
     expect(filterFeed(FEED, { hideAiGenerated: false, hideAiModified: false }).hidden).toHaveLength(0)
     expect(filterFeed(FEED, { hideAiGenerated: true, hideAiModified: false }).hidden).toHaveLength(gen)
     expect(filterFeed(FEED, { hideAiGenerated: false, hideAiModified: true }).hidden).toHaveLength(mod)
@@ -63,6 +64,9 @@ describe('preventive moderation', () => {
     expect(run('vacation')).toBe('approved')
     expect(run('protest')).toBe('approved')
   })
+  it('no minor-edits class remains in the feed', () => {
+    expect(FEED.every((p) => (p.analysis.contentClass as string) !== 'minor-edits')).toBe(true)
+  })
   it('consent given lets AI likeness content through', () => {
     expect(moderate({ aiClass: 'ai-generated', depictsRealPerson: true, consent: 'given' }).decision).toBe('approved')
   })
@@ -75,5 +79,14 @@ describe('comparison helpers', () => {
     // two separate 2x2-ish blobs
     const m = [1, 1, 0, 0, 1, 1, 1, 1, 0, 0, 1, 1, 0, 0, 0, 0, 0, 0].map(Boolean)
     expect(countRegions(m, w, h)).toBe(2)
+  })
+})
+
+describe('Identity Shield policy', () => {
+  const base = { enrolled: true, autoBlock: true, depictsEnrolledPerson: true }
+  it('blocks unapproved AI content, never real recordings', () => {
+    expect(shieldDecision({ ...base, isAiContent: true })).toBe('blocked')
+    expect(shieldDecision({ ...base, isAiContent: false })).toBe('allowed-real')
+    expect(shieldDecision({ ...base, isAiContent: true, approvedByPerson: true })).toBe('allowed-approved')
   })
 })

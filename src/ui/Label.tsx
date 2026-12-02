@@ -5,7 +5,6 @@ import type { Analysis, ContentClass } from '../types'
 const STYLE: Record<ContentClass, { cls: string; Icon: typeof Info }> = {
   'ai-generated': { cls: 'bg-brand text-white border-brand', Icon: Sparkles },
   'ai-modified': { cls: 'bg-brand-50 text-brand border-brand-100', Icon: Wand2 },
-  'minor-edits': { cls: 'bg-mist text-ink border-line', Icon: Wand2 },
   'no-ai': { cls: 'bg-white text-ink-soft border-line', Icon: ScanSearch },
   inconclusive: { cls: 'bg-warn-50 text-warn border-[#ead7b5]', Icon: CircleHelp },
 }

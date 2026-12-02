@@ -4,12 +4,12 @@ export const DEFAULT_PREFERENCES: FeedPreferences = { hideAiGenerated: false, hi
 
 /**
  * Two independent preferences. "Partially AI-modified or enhanced" covers
- * significant AI modifications and minor AI enhancements.
+ * real photos with AI edits.
  */
 export function isVisible(post: Post, prefs: FeedPreferences): boolean {
   const c = post.analysis.contentClass
   if (prefs.hideAiGenerated && c === 'ai-generated') return false
-  if (prefs.hideAiModified && (c === 'ai-modified' || c === 'minor-edits')) return false
+  if (prefs.hideAiModified && c === 'ai-modified') return false
   return true
 }
 

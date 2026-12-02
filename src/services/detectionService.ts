@@ -26,12 +26,6 @@ export const UPLOAD_RESULTS: Record<ContentClass, Analysis> = {
     signature: { available: false },
     findings: ['No generation or editing patterns found', 'No digital signature in the file'],
   },
-  'minor-edits': {
-    contentClass: 'minor-edits',
-    confidence: 'medium',
-    signature: { available: false },
-    findings: ['Global brightness and colour adjustments', 'Light skin smoothing', 'No content added or removed'],
-  },
   'ai-modified': {
     contentClass: 'ai-modified',
     confidence: 'medium',
@@ -52,7 +46,7 @@ export const UPLOAD_RESULTS: Record<ContentClass, Analysis> = {
   },
 }
 
-/** Significant AI modification → ask for the original. Minor edits never do. */
+/** AI found in a real photo → ask for the original. */
 export function asksForOriginal(a: Analysis) {
   return a.contentClass === 'ai-modified'
 }

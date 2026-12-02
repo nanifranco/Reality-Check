@@ -7,7 +7,6 @@
 export type ContentClass =
   | 'ai-generated' // fully AI-generated
   | 'ai-modified' // partially AI-modified (significant)
-  | 'minor-edits' // minor cosmetic modifications
   | 'no-ai' // no AI detected — NOT a guarantee of authenticity
   | 'inconclusive' // detection inconclusive
 

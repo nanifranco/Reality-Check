@@ -1,17 +1,29 @@
 import { createContext, useCallback, useContext, useEffect, useMemo, useRef, useState, type ReactNode } from 'react'
 import { IDENTITY_ATTEMPT, PEOPLE, SCENARIOS } from '../data/content'
 import { DEFAULT_PREFERENCES } from '../services/feedService'
-import { moderate } from '../services/moderationService'
 import { clearPreferences, loadPreferences, savePreferences } from '../services/storage'
 import type { FeedPreferences, Perspective, Post, Section } from '../types'
 
-export type ShieldStatus = 'off' | 'registering' | 'consent' | 'active'
+export type ShieldStatus = 'off' | 'active'
 
-export interface Attempt {
-  id: string
-  status: 'awaiting' | 'approved' | 'rejected'
-  at: number
-}
+/** Accounts that want to publish AI content of the protected person. */
+export const REQUESTS = [
+  {
+    id: 'req-leak',
+    from: { name: 'The Real Daebong', handle: 'the.real.daebong', initials: 'RD', tone: 'bg-red-800 text-white' },
+    mode: 'ai' as const,
+    kind: 'AI-generated “leaked video”',
+    caption: 'LEAKED: watch what they said about the election 😱 Share before it’s deleted!',
+  },
+  {
+    id: 'req-meme',
+    from: { name: 'Daebong Memes', handle: 'daebong.memes', initials: 'DM', tone: 'bg-amber-500 text-white' },
+    mode: 'satire' as const,
+    kind: 'AI-edited meme',
+    caption: 'debate night be like 😂 #satire',
+  },
+]
+export type RequestDecision = 'accepted' | 'declined'
 
 export interface Review {
   id: string
@@ -49,12 +61,14 @@ interface Store {
   selectedPostId: string | null
   selectPost: (id: string | null) => void
   shield: ShieldStatus
-  setShield: (s: ShieldStatus) => void
-  registeredAt: number | null
+  face: string | null
+  activateShield: (face: string) => void
   deleteRegistration: () => void
-  attempts: Attempt[]
-  simulateAttempt: () => void
-  decideAttempt: (id: string, approve: boolean) => void
+  requestImages: Record<string, string>
+  setRequestImages: (r: Record<string, string>) => void
+  requestsArrived: boolean
+  decisions: Record<string, RequestDecision>
+  decideRequest: (id: string, d: RequestDecision) => void
   reviews: Review[]
   startReview: (scenarioId: string, image: string) => void
   notices: Notice[]
@@ -84,8 +98,10 @@ export function StoreProvider({ children }: { children: ReactNode }) {
   const [userPosts, setUserPosts] = useState<Post[]>([])
   const [selectedPostId, setSelectedPostId] = useState<string | null>(null)
   const [shield, setShieldState] = useState<ShieldStatus>('off')
-  const [registeredAt, setRegisteredAt] = useState<number | null>(null)
-  const [attempts, setAttempts] = useState<Attempt[]>([])
+  const [face, setFace] = useState<string | null>(null)
+  const [requestImages, setRequestImages] = useState<Record<string, string>>({})
+  const [requestsArrived, setRequestsArrived] = useState(false)
+  const [decisions, setDecisions] = useState<Record<string, RequestDecision>>({})
   const [reviews, setReviews] = useState<Review[]>([])
   const [notices, setNotices] = useState<Notice[]>([])
   const [createPreset, setCreatePreset] = useState<Store['createPreset']>(null)
@@ -139,82 +155,66 @@ export function StoreProvider({ children }: { children: ReactNode }) {
     [markEvent],
   )
 
-  const setShield = useCallback(
-    (s: ShieldStatus) => {
-      setShieldState(s)
-      if (s === 'active') {
-        setRegisteredAt(Date.now())
-        notify({
-          kind: 'shield',
-          audience: 'protected',
-          title: 'Identity Shield is active',
-          text: 'Reality Check will ask for your decision before AI-generated content using your likeness is published.',
-        })
-      }
+  const activateShield = useCallback(
+    (f: string) => {
+      setFace(f)
+      setShieldState('active')
+      showToast('Your face is now protected')
+      later(1800, () => {
+        setRequestsArrived(true)
+        REQUESTS.forEach((r) =>
+          notify({
+            kind: 'identity',
+            audience: 'protected',
+            title: 'Identity Shield',
+            text: `@${r.from.handle} wants to publish a post of you (${r.kind}).`,
+            refId: r.id,
+          }),
+        )
+        showToast('2 people want to post AI content of you')
+      })
     },
-    [notify],
+    [later, notify, showToast],
   )
 
   const deleteRegistration = useCallback(() => {
     setShieldState('off')
-    setRegisteredAt(null)
-    setAttempts([])
-    showToast('Protection deactivated and registration deleted')
+    setFace(null)
+    setRequestImages({})
+    setRequestsArrived(false)
+    setDecisions({})
+    showToast('Face data deleted')
   }, [showToast])
 
-  const simulateAttempt = useCallback(() => {
-    const id = uid('att')
-    setAttempts((a) => [{ id, status: 'awaiting', at: Date.now() }, ...a])
-    notify({
-      kind: 'identity',
-      audience: 'protected',
-      title: 'Identity Shield',
-      text: 'Reality Check detected an attempt to publish AI-generated content using your likeness.',
-      image: IDENTITY_ATTEMPT.image,
-      refId: id,
-    })
-    showToast('New Identity Shield notification for Hana Lim')
-  }, [notify, showToast])
-
-  const decideAttempt = useCallback(
-    (id: string, approve: boolean) => {
-      setAttempts((a) => a.map((x) => (x.id === id ? { ...x, status: approve ? 'approved' : 'rejected' } : x)))
+  const decideRequest = useCallback(
+    (id: string, d: RequestDecision) => {
+      setDecisions((x) => ({ ...x, [id]: d }))
       markEvent('identity-decided')
-      if (!approve) {
+      if (d === 'declined') {
         markEvent('identity-rejected')
-        showToast('Rejected — the post will not be published')
+        showToast('Declined — it won’t be published')
         return
       }
-      // Approval only lifts the consent requirement; other policies still apply.
-      const result = moderate({ aiClass: 'ai-generated', depictsRealPerson: true, consent: 'given' })
-      if (result.decision === 'approved') {
-        publish({
-          id: `post-${id}`,
-          author: IDENTITY_ATTEMPT.by,
-          timeAgo: 'now',
-          caption: IDENTITY_ATTEMPT.caption,
-          image: IDENTITY_ATTEMPT.image,
-          imageAlt: 'AI-generated illustration of Hana Lim on a festival stage.',
-          analysis: {
-            contentClass: 'ai-generated',
-            confidence: 'high',
-            tag: 'Shared with consent',
-            signature: { available: false },
-            findings: ['Face synthesis of Hana Lim detected', 'Hana Lim approved this use through Identity Shield'],
-          },
-          stats: { likes: 0, comments: 0, shares: 0 },
-        })
-        notify({
-          kind: 'published',
-          audience: 'protected',
-          title: 'Approved post published',
-          text: '@daebong.festival’s post was published on Orbit with an “AI-generated” label.',
-          image: IDENTITY_ATTEMPT.image,
-        })
-        showToast('Approved — published with an AI label')
-      }
+      const r = REQUESTS.find((x) => x.id === id)!
+      publish({
+        id: `post-${id}`,
+        author: r.from,
+        timeAgo: 'now',
+        caption: r.caption,
+        image: requestImages[id] ?? IDENTITY_ATTEMPT.image,
+        imageAlt: `${r.kind} showing the protected person, published with their consent.`,
+        analysis: {
+          contentClass: 'ai-generated',
+          confidence: 'high',
+          tag: 'Shared with consent',
+          signature: { available: false },
+          findings: ['AI-generated face of a protected person', 'The person approved this post through Identity Shield'],
+        },
+        stats: { likes: 0, comments: 0, shares: 0 },
+      })
+      showToast('Accepted — published with an AI tag')
     },
-    [markEvent, notify, publish, showToast],
+    [markEvent, publish, requestImages, showToast],
   )
 
   const startReview = useCallback(
@@ -282,8 +282,10 @@ export function StoreProvider({ children }: { children: ReactNode }) {
     setUserPosts([])
     setSelectedPostId(null)
     setShieldState('off')
-    setRegisteredAt(null)
-    setAttempts([])
+    setFace(null)
+    setRequestImages({})
+    setRequestsArrived(false)
+    setDecisions({})
     setReviews([])
     setNotices([])
     setCreatePreset(null)
@@ -306,12 +308,14 @@ export function StoreProvider({ children }: { children: ReactNode }) {
       selectedPostId,
       selectPost,
       shield,
-      setShield,
-      registeredAt,
+      face,
+      activateShield,
       deleteRegistration,
-      attempts,
-      simulateAttempt,
-      decideAttempt,
+      requestImages,
+      setRequestImages,
+      requestsArrived,
+      decisions,
+      decideRequest,
       reviews,
       startReview,
       notices,
@@ -331,8 +335,8 @@ export function StoreProvider({ children }: { children: ReactNode }) {
       resetDemo,
     }),
     [
-      perspective, setPerspective, section, prefs, setPrefs, userPosts, publish, selectedPostId, selectPost, shield, setShield,
-      registeredAt, deleteRegistration, attempts, simulateAttempt, decideAttempt, reviews, startReview, notices, notify, markAllRead,
+      perspective, setPerspective, section, prefs, setPrefs, userPosts, publish, selectedPostId, selectPost, shield, face, activateShield,
+      deleteRegistration, requestImages, requestsArrived, decisions, decideRequest, reviews, startReview, notices, notify, markAllRead,
       createPreset, loadScenario, events, markEvent, guideOpen, guideStep, toast, showToast, resetKey, resetDemo,
     ],
   )
