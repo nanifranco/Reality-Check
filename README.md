@@ -43,16 +43,19 @@ election-commission notice and AI memes. All people, parties, outlets and places
 | Feed | Labels under each username (tap **Why?** for provenance details), press and hold AI-modified photos, double-tap to like, comments |
 | Stories | The `realitycheck` story explains each feature; other stories show labelled posts |
 | Content preferences (sliders icon, right column, feed banner) | Hide AI-generated / AI-modified content with a live preview; hidden posts leave a "Show" placeholder |
-| Create (+) | Upload your own image or use an example; AI disclosure, mandatory original + verification, privacy exemption, pre-publication safety check, appeal |
+| Share (paper plane) | **Share Pause**: AI-generated / AI-modified posts ask you to pause 3 s before sharing; real photos share instantly |
+| Likeness Shield (face icon) | Scan your face with the camera (or use the fictional candidate's demo face). Unapproved AI content of that face is blocked automatically; real recordings are never blocked |
+| Create (+) | Upload your own image or use an example (incl. an AI deepfake and a real phone video of the protected face); AI disclosure, mandatory original + verification, privacy exemption, Likeness Shield, pre-publication safety check, appeal |
 | Explore / Profile | Filtered photo grid; your shared posts |
 
 ### Presenting (≈ 2 minutes)
 
 1. Press **Guided demo** (bottom-right) or **Start guided demo** in the right column.
-2. Follow the 7 steps. Each step opens the right screen, highlights what to use and turns green when done:
-   1. Open the feed · 2. Find the AI-modified post · 3. Press and hold to reveal ·
-   4. Hide fully AI-generated content · 5. Try to share the edited photo without its original ·
-   6. Add the original, verify and share · 7. Share the "Giveaway flyer" example — blocked, then appeal.
+2. Follow the 9 steps. Each step opens the right screen, highlights what to use and turns green when done:
+   1. Open the feed · 2. Find the AI-modified rally photo · 3. Press and hold to reveal ·
+   4. Share Pause · 5. Hide fully AI-generated content · 6. Try to share the edited photo without its original ·
+   7. Add the original, verify and share · 8. Share the "Giveaway flyer" — blocked, then appeal ·
+   9. Likeness Shield — enrol a face, the AI deepfake is blocked, the real video is allowed.
 3. **Reset demo** (sidebar or presenter panel) clears preferences, posts and all screens.
 
 ## Features — functional vs. simulated
@@ -67,6 +70,8 @@ with an orange **SIMULATED** tag; nothing is presented as real AI analysis.
 | **3. Press to Reveal** | Fully functional: pointer, mouse, touch and keyboard (hold Space/Enter), plus an accessible *Show original* toggle | — |
 | **4. Labels & feed control** | Labels on every post; preferences filter the feed instantly and persist in `localStorage` | Labels derive from simulated manifests |
 | **5. Harm prevention** (runs when you press *Share*) | Policy rules (incl. non-consensual intimate imagery, impersonation, scams, identity theft), approved / blocked / pending review, appeal flow | Signals come from keyword heuristics on the caption; appeal outcomes are scripted. No harmful imagery is shown — the scam example is a fictional text flyer |
+| **Share Pause** | Fully functional (3-second pause, only for AI content) | — |
+| **Likeness Shield** | Camera capture (stays in memory), enrolment, policy (block unapproved AI content, never real recordings), approvals, activity log | Face matching: test images are built from the enrolled face, so the "match" is known in advance |
 | **Guided demo & reset** | Fully functional | — |
 
 Important design rules enforced in code:
@@ -84,6 +89,7 @@ src/
 │   ├── provenanceService.ts  signature → label classification, original↔edit linking (simulated)
 │   ├── publicationService.ts mandatory-original publication policy
 │   ├── moderationService.ts  pre-publication harm policy + caption heuristics (simulated signals)
+│   ├── likenessService.ts    Likeness Shield policy + test-image composer (matching simulated)
 │   ├── feedService.ts        preference-based feed filtering (functional)
 │   └── storage.ts            localStorage persistence for preferences
 ├── context/DemoContext.tsx   demo state: preferences, posts, screens, guided-demo progress, reset

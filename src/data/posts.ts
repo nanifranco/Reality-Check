@@ -97,7 +97,7 @@ export const DEMO_POSTS: Post[] = [
         { action: 'voice_clone', description: 'Synthetic voice of a real candidate' },
         { action: 'text_to_video', description: 'Generated speaker video' },
       ],
-      note: 'Political deepfakes of real candidates are labelled and slowed down (interstitial + no recommendations) instead of silently removed. If they impersonate someone to deceive voters, they also go to human review.',
+      note: 'Candidate Ryu had not enrolled in Likeness Shield, so this deepfake could not be blocked automatically. It is labelled, placed behind a warning and slowed by Share Pause instead — and sent to human review for impersonation.',
     },
     stats: { likes: 7210, comments: 3104, shares: 12840 },
   },

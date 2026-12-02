@@ -2,12 +2,12 @@ import { useCallback, useEffect, useMemo, useState } from 'react'
 import {
   Compass,
   EyeOff,
-  Heart,
   Home,
   Menu,
   MessageCircle,
   PlusSquare,
   RotateCcw,
+  ScanFace,
   Search,
   SlidersHorizontal,
   User,
@@ -27,6 +27,7 @@ import { CreatePostModal } from './CreatePostModal'
 import { FeedPost } from './FeedPost'
 import { PostGrid, ProfileView } from './Grid'
 import { ProvenanceSheet } from './ProvenanceSheet'
+import { ShieldView } from './ShieldView'
 import { Stories } from './Stories'
 
 function Wordmark({ className = '' }: { className?: string }) {
@@ -79,6 +80,7 @@ export function SocialApp() {
     { id: 'explore', label: 'Explore', Icon: Compass },
     { id: 'create', label: 'Create', Icon: PlusSquare },
     { id: 'settings', label: 'Content preferences', Icon: SlidersHorizontal },
+    { id: 'shield', label: 'Likeness Shield', Icon: ScanFace },
     { id: 'profile', label: 'Profile', Icon: User },
   ]
   const go = (id: (typeof nav)[number]['id']) => {
@@ -106,7 +108,7 @@ export function SocialApp() {
               aria-current={view === id ? 'page' : undefined}
               className={`flex items-center gap-4 rounded-lg p-3 text-[15px] hover:bg-mist ${view === id ? 'font-bold' : ''}`}
             >
-              <Icon className={`size-6 shrink-0 ${id === 'settings' ? 'text-brand' : ''}`} strokeWidth={view === id ? 2.5 : 2} aria-hidden />
+              <Icon className={`size-6 shrink-0 ${id === 'settings' || id === 'shield' ? 'text-brand' : ''}`} strokeWidth={view === id ? 2.5 : 2} aria-hidden />
               <span className="hidden xl:inline">{label}</span>
             </button>
           ))}
@@ -127,10 +129,12 @@ export function SocialApp() {
       <header className="sticky top-0 z-30 flex h-14 items-center justify-between border-b border-line bg-white px-4 md:hidden">
         <Wordmark />
         <div className="flex items-center gap-1">
+          <button type="button" onClick={() => setView('shield')} className="grid size-10 place-items-center" aria-label="Likeness Shield">
+            <ScanFace className="size-6 text-brand" />
+          </button>
           <button type="button" onClick={() => setModal('settings')} className="grid size-10 place-items-center" aria-label="Content preferences">
             <SlidersHorizontal className="size-6 text-brand" />
           </button>
-          <span className="grid size-10 place-items-center" aria-hidden><Heart className="size-6" /></span>
           <span className="grid size-10 place-items-center" aria-hidden><MessageCircle className="size-6 -scale-x-100" /></span>
         </div>
       </header>
@@ -246,12 +250,13 @@ export function SocialApp() {
         )}
 
         {view === 'profile' && <ProfileView onInspect={setInspect} />}
+        {view === 'shield' && <ShieldView />}
       </main>
 
       {/* Mobile bottom tab bar */}
       <nav className="fixed inset-x-0 bottom-0 z-30 flex h-14 items-center justify-around border-t border-line bg-white md:hidden" aria-label="Main">
         {nav
-          .filter((n) => n.id !== 'settings')
+          .filter((n) => n.id !== 'settings' && n.id !== 'shield')
           .map(({ id, label, Icon }) => (
             <button key={id} type="button" onClick={() => go(id)} aria-label={label} aria-current={view === id ? 'page' : undefined} className="grid size-12 place-items-center">
               {id === 'profile' ? (

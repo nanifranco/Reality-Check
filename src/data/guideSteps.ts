@@ -46,6 +46,15 @@ export const GUIDE_STEPS: GuideStep[] = [
     doneWhen: 'revealed',
   },
   {
+    title: 'Pause before sharing',
+    instruction: 'Tap the paper-plane (share) icon on the rally photo. Because it is AI-modified, Reality Check asks you to pause for 3 seconds. Real photos share instantly.',
+    talkingPoint: 'We slow down fakes — never real evidence.',
+    view: 'home',
+    modal: 'none',
+    target: 'post-p-crowd',
+    doneWhen: 'share-paused',
+  },
+  {
     title: 'Choose what you see',
     instruction: 'In Content preferences, switch on “Hide fully AI-generated content”. The deepfake “leaked audio” and the AI art leave the feed instantly.',
     talkingPoint: 'A personal preference — not a judgement that one kind of content is better.',
@@ -82,5 +91,14 @@ export const GUIDE_STEPS: GuideStep[] = [
     preset: 'reset',
     target: 'create-modal',
     doneWhen: 'harm-blocked',
+  },
+  {
+    title: 'Protect your face',
+    instruction: 'In Likeness Shield, scan your face (or use Candidate Ryu’s demo face). Then “Test it”: share the “AI deepfake” example — blocked automatically. The “Real phone video” is allowed.',
+    talkingPoint: 'Only AI fakes are blocked. Real recordings of what someone did are never removed.',
+    view: 'shield',
+    modal: 'none',
+    target: 'shield-enroll',
+    doneWhen: 'shield-blocked',
   },
 ]

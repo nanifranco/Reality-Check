@@ -14,7 +14,8 @@ The "AI-modified" versions were made for this prototype with the scripts in `scr
 | `beach_original.jpg`, `beach_modified.jpg` (kites/surfers removed) | `image2.jpg` from [TensorFlow Models test images](https://github.com/tensorflow/models/tree/master/research/object_detection/test_images) | Apache 2.0 repository |
 | `human_cat.jpg` | "Chelsea" from the imageio / scikit-image sample images | CC0 |
 | `ai_dusk_lake.jpg`, `ai_marble.jpg` | Procedurally generated for this project (`scripts/assets/aiart.py`) | Project license |
-| `scam_flyer.jpg`, `deepfake_still.jpg`, `psa_card.jpg` | Fictional graphics drawn with Pillow for this project (the "deepfake" is a faceless silhouette) | Project license |
+| `scam_flyer.jpg`, `psa_card.jpg` | Fictional graphics drawn with Pillow for this project | Project license |
+| `deepfake_still.jpg`, `deepfake_template.jpg`, `ryu_portrait.jpg`, `ryu_face.jpg` | Illustrated fictional candidate drawn as SVG for this project (not a real person) | Project license |
 | `meme_cat.jpg` | "Chelsea" (CC0, see above) with meme text added | CC0 |
 | `meme_rally.jpg` | Made from the crowd pair above | As above |
 

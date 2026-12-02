@@ -6,6 +6,7 @@ import { postClass } from '../services/feedService'
 import type { Post } from '../types'
 import { Avatar } from './Avatar'
 import { CommentsSheet } from './CommentsSheet'
+import { ShareSheet } from './ShareSheet'
 
 interface Props {
   post: Post
@@ -26,6 +27,7 @@ export function FeedPost({ post, onInspect, onReveal, highlight }: Props) {
   const [expanded, setExpanded] = useState(false)
   const [coverOpen, setCoverOpen] = useState(false)
   const [playing, setPlaying] = useState(false)
+  const [shareOpen, setShareOpen] = useState(false)
   const canReveal = cls === 'ai-modified' && Boolean(post.original) && !post.manifest.originalPrivate
 
   const doubleTapLike = () => {
@@ -162,7 +164,7 @@ export function FeedPost({ post, onInspect, onReveal, highlight }: Props) {
         <button type="button" onClick={() => setCommentsOpen(true)} className="grid size-10 place-items-center rounded-full" aria-label="Comment">
           <MessageCircle className="size-6 -scale-x-100" />
         </button>
-        <button type="button" className="grid size-10 place-items-center rounded-full" aria-label="Share">
+        <button type="button" onClick={() => setShareOpen(true)} className="grid size-10 place-items-center rounded-full" aria-label="Share">
           <Send className="size-6" />
         </button>
         {canReveal && (
@@ -221,6 +223,7 @@ export function FeedPost({ post, onInspect, onReveal, highlight }: Props) {
       </div>
 
       <CommentsSheet post={post} open={commentsOpen} onClose={() => setCommentsOpen(false)} />
+      <ShareSheet post={post} open={shareOpen} onClose={() => setShareOpen(false)} />
     </article>
   )
 }

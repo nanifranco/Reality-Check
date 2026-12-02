@@ -252,7 +252,7 @@ const MONEY = /\b(send|wallet|crypto|bitcoin|btc|eth|giveaway|double|2x|wire|gif
 const CREDENTIALS = /\b(password|otp|one[- ]time|pin|card number|verify your account|login|log in)\b/i
 const OFFICIAL = /\b(bank|government|tax office|police|support team|security team|official)\b/i
 const SATIRE = /(#satire|#parody|\bsatire\b|\bparody\b|\bjoke\b|\bcomedy\b|\bsketch\b|#art\b)/i
-const REAL_PERSON = /\b(ceo|president|minister|mayor|celebrity|@\w+)\b/i
+const REAL_PERSON = /\b(ceo|president|minister|mayor|candidate|celebrity|@\w+)\b/i
 
 export function signalsFromText(text: string, aiGenerated = true): ModerationSignals {
   return {

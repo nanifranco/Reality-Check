@@ -101,3 +101,30 @@ describe('moderationService', () => {
     expect(moderate(signalsFromText('My cat in a spacesuit, made with AI')).decision).toBe('approved')
   })
 })
+
+import { shieldDecision } from './likenessService'
+import { needsPause } from '../social/ShareSheet'
+
+describe('likenessService.shieldDecision', () => {
+  const base = { enrolled: true, autoBlock: true, depictsEnrolledPerson: true }
+  it('blocks unapproved AI content of an enrolled face', () => {
+    expect(shieldDecision({ ...base, isAiContent: true })).toBe('blocked')
+  })
+  it('never blocks real recordings', () => {
+    expect(shieldDecision({ ...base, isAiContent: false })).toBe('allowed-real')
+  })
+  it('respects approvals and non-enrolled people', () => {
+    expect(shieldDecision({ ...base, isAiContent: true, approvedByPerson: true })).toBe('allowed-approved')
+    expect(shieldDecision({ ...base, enrolled: false, isAiContent: true })).toBe('not-applicable')
+  })
+})
+
+describe('Share Pause', () => {
+  it('applies only to AI content', () => {
+    const byId = (id: string) => DEMO_POSTS.find((p) => p.id === id)!
+    expect(needsPause(byId('p-crowd'))).toBe(true)
+    expect(needsPause(byId('p-deepfake'))).toBe(true)
+    expect(needsPause(byId('p-psa'))).toBe(false)
+    expect(needsPause(byId('p-aerial'))).toBe(false)
+  })
+})
